@@ -10,11 +10,15 @@
 Android 7.0+ · Kotlin · Jetpack Compose · Media3 · GPL-3.0
 </div>
 
-## First release
+## First official release
 
-**0.14.0 Compact** is the first build published in this repository. It keeps Android version code **111** for compatibility with existing Compact installations. The default Volt theme pairs a pure black background with lime controls and a violet mini-player.
+**Radify 0.14.0 Compact is the first official build of Radify.** Listen to your local library, stream music and save supported tracks for offline listening. The Volt theme pairs a pure black background with lime controls and a violet mini-player.
 
-Download the APK above and open it on Android. If you already use the matching 0.13.9 Compact build, choose **Update**. If Android reports a signature conflict, keep your installed copy and check the package and signing certificate before proceeding. Self-built APKs normally have a different signature.
+### Install Radify
+
+1. Download [Radify-0.14.0-Compact.apk](https://github.com/iamalbi16/Radify/releases/download/v0.14.0/Radify-0.14.0-Compact.apk) on a device running Android 7.0 or later.
+2. Open the APK and tap **Install**.
+3. Launch Radify and follow the welcome screens to choose your theme and set up your library.
 
 ## Explore Radify
 
@@ -26,13 +30,13 @@ These Volt design previews use sample data. Tap a section to open the full image
 | **Now Playing, lyrics and queue** | **Playback, storage and settings** |
 | [![Now Playing, lyrics and queue](docs/previews/Player.png)](docs/previews/Player.png) | [![Settings and audio controls](docs/previews/Settings.png)](docs/previews/Settings.png) |
 
-[Download the four-feature walkthrough](https://github.com/iamalbi16/Radify/releases/download/v0.14.0/Radify-0.14.0-Preview.html) and open it in a browser. The examples illustrate the changes below with mock data.
+[Download the four-feature walkthrough](https://github.com/iamalbi16/Radify/releases/download/v0.14.0/Radify-0.14.0-Preview.html) and open it in a browser. The examples illustrate these features with mock data.
 
-## What changed in 0.14.0
+## Feature highlights
 
 | Area | How it works |
 |---|---|
-| Battery Saver | Starting the player in Saver limits forward buffering to 60 seconds instead of 300. Saver also skips the optional startup script request. |
+| Battery Saver | Starting the player in Saver limits forward buffering to 60 seconds. Saver also skips the optional startup script request. |
 | Streaming | Discovery allows three seconds per add-on and five seconds overall. An interrupted FLAC stream with a known length gets one retry per open when the server supports byte ranges. |
 | Album transitions | Multi-track queues require gapless-capable hardware for audio offload. Otherwise Media3 can use software decoding. |
 | Playlist import | Plain M3U paths and extended entries can share a playlist. Order and duplicates are preserved. Ambiguous and unmatched tracks are listed for review. |
@@ -51,7 +55,7 @@ These Volt design previews use sample data. Tap a section to open the full image
 | Sleep timer | Stop after a duration or at the end of a song, album or queue, with optional fade-out. |
 | Offline | Download supported tracks, monitor progress, manage cache and storage, and delete downloads. |
 | Appearance | Material 3, compact navigation, pure black and charcoal backgrounds, Volt, Fig, Moss, Plum, Dusk, Ember and System colours. |
-| Updates | Use **Settings → Check for updates** to check a local APK. Online checks require a public GitHub release repository. Installation is manual. |
+| Future releases | Use **Settings → Check for updates** to check a local APK. For future releases, enter **iamalbi16/Radify** as the GitHub repository. Installation is manual. |
 
 ## Sources and privacy
 
