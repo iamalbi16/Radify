@@ -70,6 +70,11 @@ On Windows run **Build-APK.cmd**. For JDK 21, Android SDK 36, native tools and c
 
 The release build, signature, package identity, alignment and archive checks passed. Local tests covered interrupted FLAC recovery, playlist parsing, database matching, update checks and gapless routing. Device power use and audible transitions have not been measured.
 
+## Contributors
+
+- **[@iamalbi16](https://github.com/iamalbi16)** — Project owner, feature planning and design direction.
+- **ChatGPT and Codex (OpenAI)** — AI assistance with Android development, testing, documentation and release preparation.
+
 ## Credits and license
 
 Radify is an independent project based on [InterTune](https://github.com/ItzSkyeYT/InterTune/tree/c6480deedefadfeb2a8c5af103b164a5e227c58e) and OuterTune. The upstream notices and contributor credits are preserved in the [acknowledgements](docs/Upstream-README.md). Distributed under [GPL v3](LICENSE). Third-party components retain their respective licenses.
