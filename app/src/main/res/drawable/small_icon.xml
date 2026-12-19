@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="216"
+    android:viewportHeight="216">
+    <!-- Radify's waveform R. A single opaque silhouette lets Android tint the mark. -->
+    <group>
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="10"
+            android:pathData="M13,113 Q17,104 21,114 T29,110 L29,99 M42,86 V134 M55,57 V153 M68,37 V178 M81,64 V151 M94,89 V133 M106,118 Q109,100 114,113" />
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="14"
+            android:pathData="M49,25 C79,13 129,7 160,21 C207,43 197,100 156,113 C140,118 121,119 117,104 C113,86 126,74 152,65 M121,108 Q146,151 198,198" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M136,64 a18,18 0,1 0,36 0 a18,18 0,1 0,-36 0" />
+    </group>
+</vector>

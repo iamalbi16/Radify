@@ -1,0 +1,1618 @@
+package com.dd3boh.outertune.ui.screens
+
+import com.dd3boh.outertune.constants.DiscoverRowKey
+import com.dd3boh.outertune.ui.component.button.IconButton
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.FilterChip
+import com.dd3boh.outertune.engine.ContextChip
+import com.dd3boh.outertune.constants.AppBarHeight
+import com.dd3boh.outertune.constants.ContextChipKey
+import com.dd3boh.outertune.constants.AdventurousnessKey
+import com.dd3boh.outertune.constants.DefaultAdventurousness
+import com.dd3boh.outertune.engine.Lane
+import com.dd3boh.outertune.engine.Lean
+import com.dd3boh.outertune.engine.LeanHeadingKind
+import com.dd3boh.outertune.engine.LeanOnScreen
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import com.dd3boh.outertune.viewmodels.CardReason
+import com.dd3boh.outertune.viewmodels.ytRowOnScreenFor
+import com.dd3boh.outertune.viewmodels.KeptQuickPicks
+import com.dd3boh.outertune.constants.ShowReasonsKey
+import com.dd3boh.outertune.utils.seenSlots
+import com.dd3boh.outertune.utils.CardBox
+import android.annotation.SuppressLint
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.delay
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavController
+import coil3.compose.AsyncImage
+import com.dd3boh.outertune.constants.PlayOrigin
+import com.dd3boh.outertune.LocalMenuState
+import com.dd3boh.outertune.LocalPlayerAwareWindowInsets
+import com.dd3boh.outertune.LocalPollChecker
+import com.dd3boh.outertune.LocalPlayerConnection
+import com.dd3boh.outertune.R
+import com.dd3boh.outertune.constants.GridThumbnailHeight
+import com.dd3boh.outertune.constants.ListItemHeight
+import com.dd3boh.outertune.constants.ListThumbnailSize
+import com.dd3boh.outertune.constants.QuickPicksSource
+import com.dd3boh.outertune.constants.QuickPicksSourceKey
+import com.dd3boh.outertune.constants.Unreleased
+import com.dd3boh.outertune.constants.hasChips
+import com.dd3boh.outertune.constants.orOffered
+import com.dd3boh.outertune.constants.ThumbnailCornerRadius
+import com.dd3boh.outertune.db.entities.Album
+import com.dd3boh.outertune.db.entities.Artist
+import com.dd3boh.outertune.db.entities.LocalItem
+import com.dd3boh.outertune.db.entities.Playlist
+import com.dd3boh.outertune.db.entities.Song
+import com.dd3boh.outertune.models.MediaMetadata
+import com.dd3boh.outertune.models.toMediaMetadata
+import com.dd3boh.outertune.playback.queues.ListQueue
+import com.dd3boh.outertune.playback.queues.YouTubeQueue
+import com.dd3boh.outertune.ui.component.AnnouncementBanner
+import com.dd3boh.outertune.ui.component.AnnouncementDialog
+import com.dd3boh.outertune.ui.component.AutoBlockerNote
+import com.dd3boh.outertune.ui.component.PollBanner
+import com.dd3boh.outertune.ui.component.RegionNoteIfClosed
+import com.dd3boh.outertune.ui.component.WhyStoppedNoteIfAny
+import com.dd3boh.outertune.ui.component.ThrottleBanner
+import com.dd3boh.outertune.ui.component.PollDialog
+import com.dd3boh.outertune.ui.component.ExplainButton
+import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
+import com.dd3boh.outertune.ui.component.NavigationTitle
+import com.dd3boh.outertune.ui.component.ScrollToTopManager
+import com.dd3boh.outertune.ui.component.items.AlbumGridItem
+import com.dd3boh.outertune.ui.component.items.ArtistGridItem
+import com.dd3boh.outertune.ui.component.items.SongGridItem
+import com.dd3boh.outertune.ui.component.items.SongListItem
+import com.dd3boh.outertune.ui.component.items.YouTubeGridItem
+import com.dd3boh.outertune.ui.component.items.YouTubeListItem
+import com.dd3boh.outertune.ui.component.shimmer.GridItemPlaceHolder
+import com.valentinilk.shimmer.shimmer
+import com.dd3boh.outertune.ui.component.shimmer.ListItemPlaceHolder
+import com.dd3boh.outertune.ui.component.shimmer.ShimmerHost
+import com.dd3boh.outertune.ui.component.shimmer.TextPlaceholder
+import com.dd3boh.outertune.ui.menu.AlbumMenu
+import com.dd3boh.outertune.ui.menu.ArtistMenu
+import com.dd3boh.outertune.ui.menu.SongMenu
+import com.dd3boh.outertune.ui.menu.YouTubeAlbumMenu
+import com.dd3boh.outertune.ui.menu.YouTubeArtistMenu
+import com.dd3boh.outertune.ui.menu.YouTubePlaylistMenu
+import com.dd3boh.outertune.ui.menu.YouTubeSongMenu
+import com.dd3boh.outertune.ui.utils.SnapLayoutInfoProvider
+import com.dd3boh.outertune.ui.utils.QuietPullToRefreshBox
+import com.dd3boh.outertune.ui.utils.collectWhileShown
+import com.dd3boh.outertune.utils.LoadTiming
+import com.dd3boh.outertune.utils.rememberEnumPreference
+import com.dd3boh.outertune.utils.rememberPreference
+import com.dd3boh.outertune.viewmodels.HomeViewModel
+import com.zionhuang.innertube.models.AlbumItem
+import com.zionhuang.innertube.models.ArtistItem
+import com.zionhuang.innertube.models.PlaylistItem
+import com.zionhuang.innertube.models.SongItem
+import com.zionhuang.innertube.models.WatchEndpoint
+import com.zionhuang.innertube.models.YTItem
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlin.math.min
+import kotlin.math.roundToInt
+import com.dd3boh.outertune.ui.screens.recap.RecapBanner
+import com.dd3boh.outertune.ui.screens.recap.rememberRecapOnHome
+import com.dd3boh.outertune.ui.screens.walkthrough.Tour
+import com.dd3boh.outertune.ui.screens.walkthrough.WelcomeBanner
+import com.dd3boh.outertune.ui.screens.walkthrough.WelcomeCard
+import com.dd3boh.outertune.ui.screens.walkthrough.tourTarget
+import androidx.compose.foundation.lazy.itemsIndexed
+
+internal enum class QuickPicksLabelKind { NONE, TRY_BOTH, LIBRARY, YOUTUBE, LEAN }
+
+/**
+ * What fills Quick picks' grid: YouTube's songs, else the library's, with the source it records them under and the
+ * engine's fallback it was built with. [kept] is the row shown from before this start (Unreleased.KEPT_QUICK_PICKS).
+ */
+internal data class QuickPicksFill(
+    val yt: List<SongItem>?,
+    val local: List<Song>,
+    val shownSource: Int,
+    val engineFallback: Int,
+    val kept: Boolean,
+) {
+    val ids: List<String> get() = yt?.map { it.id } ?: local.map { it.id }
+    val isEmpty: Boolean get() = yt.isNullOrEmpty() && local.isEmpty()
+}
+
+/** Whether a finger is on what this modifies, watched before its children see the touch and never taken from them. */
+private fun Modifier.fingerOn(onChange: (Boolean) -> Unit): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        onChange(true)
+        try {
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+            } while (event.changes.any { it.pressed })
+        } finally {
+            onChange(false)
+        }
+    }
+}
+
+/**
+ * Which label belongs over Quick picks, named after what the row actually draws: YouTube's
+ * songs, else the library's, else nothing. engineFallback == 2 alone is not enough, because
+ * YouTube's shelf is not always there when the engine has fallen back that far (the opening load
+ * stays on the phone, and the network or the feed can leave it out), and then the library's
+ * songs, or none, are on screen.
+ *
+ * [leaning] is a lean applied to the engine's row on screen: its own row says what it leans
+ * toward. Try both keeps its own label, since half of its row is the other source's.
+ */
+internal fun quickPicksLabelKind(
+    source: QuickPicksSource,
+    engineFallback: Int,
+    ytPicksShown: Boolean,
+    localPicksNonEmpty: Boolean,
+    leaning: Boolean = false,
+): QuickPicksLabelKind = when {
+    source == QuickPicksSource.COMPARE && engineFallback == 0 -> QuickPicksLabelKind.TRY_BOTH
+    source == QuickPicksSource.ENGINE && engineFallback == 0 && leaning -> QuickPicksLabelKind.LEAN
+    source != QuickPicksSource.ENGINE && source != QuickPicksSource.COMPARE -> QuickPicksLabelKind.NONE
+    engineFallback == 2 && ytPicksShown -> QuickPicksLabelKind.YOUTUBE
+    engineFallback >= 1 && localPicksNonEmpty -> QuickPicksLabelKind.LIBRARY
+    else -> QuickPicksLabelKind.NONE
+}
+
+@SuppressLint("UnusedBoxWithConstraintsScope")
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    navController: NavController,
+    viewModel: HomeViewModel = hiltViewModel(),
+    /** The card for somebody back after an update, when there is one to show: welcomeCardFor. */
+    welcomeCard: WelcomeCard? = null,
+    onWelcomeSee: () -> Unit = {},
+    onWelcomeDismiss: () -> Unit = {},
+    /**
+     * The word for somebody whose update Auto Blocker stopped, once it went through: whether the
+     * note is up, that it has been shown (the app forgets it then), and its two buttons.
+     */
+    autoBlockerNote: Boolean = false,
+    onAutoBlockerNoteShown: () -> Unit = {},
+    onAutoBlockerNoteOpen: () -> Unit = {},
+    onAutoBlockerNoteDone: () -> Unit = {},
+) {
+    val menuState = LocalMenuState.current
+    val density = LocalDensity.current
+    val playerConnection = LocalPlayerConnection.current ?: return
+    val haptic = LocalHapticFeedback.current
+    val isPlaying by playerConnection.isPlaying.collectWhileShown()
+    val mediaMetadata by playerConnection.mediaMetadata.collectWhileShown()
+
+    val recommendationTitle = stringResource(R.string.home_recommended)
+    val mostPlayed by viewModel.mostPlayed.collectWhileShown()
+    val (includeUnheard) = rememberPreference(DiscoverRowKey, defaultValue = true)
+    val quickPicks by viewModel.quickPicks.collectWhileShown()
+
+    val pollChecker = LocalPollChecker.current
+    val pendingPoll by pollChecker.current.collectWhileShown()
+    val pendingAnnouncement by pollChecker.currentAnnouncement.collectWhileShown()
+    var showPoll by rememberSaveable { mutableStateOf(false) }
+    var showAnnouncement by rememberSaveable { mutableStateOf(false) }
+
+    // Opened from its own notification. Waits for the question to have loaded, since the tap can
+    // arrive before the cached document has been read back on a cold start.
+    val openPollRequested by pollChecker.openRequested.collectWhileShown()
+    LaunchedEffect(openPollRequested, pendingPoll) {
+        if (openPollRequested && pendingPoll != null) {
+            showPoll = true
+            pollChecker.consumeOpenRequest()
+        }
+    }
+    val recapYear = rememberRecapOnHome()
+    val ytQuickPicks by viewModel.ytQuickPicks.collectWhileShown()
+    val quickPicksLoading by viewModel.quickPicksLoading.collectWhileShown()
+    // The row Quick picks showed last, until this load's is ready (Unreleased.KEPT_QUICK_PICKS).
+    val keptQuickPicks by viewModel.keptQuickPicks.collectWhileShown()
+    val keptQuickPicksRead by viewModel.keptQuickPicksRead.collectWhileShown()
+    val keptRowHeld by viewModel.keptRowHeld.collectWhileShown()
+    val discover by viewModel.discover.collectWhileShown()
+    val discoverReasons by viewModel.discoverReasons.collectWhileShown()
+    val forgottenFavorites by viewModel.forgottenFavorites.collectWhileShown()
+    val keepListening by viewModel.keepListening.collectWhileShown()
+    val similarRecommendations by viewModel.similarRecommendations.collectWhileShown()
+    val accountPlaylists by viewModel.accountPlaylists.collectWhileShown()
+    val homePage by viewModel.homePage.collectWhileShown()
+    val explorePage by viewModel.explorePage.collectWhileShown()
+
+
+
+    val isLoading by viewModel.isLoading.collectWhileShown()
+    // The indicator follows its own flow, which stops when Quick picks settles rather than when
+    // the whole page has finished filling. See HomeViewModel.refreshIndicator.
+    val isRefreshing by viewModel.refreshIndicator.collectWhileShown()
+    val pullRefreshState = rememberPullToRefreshState()
+
+
+
+    val quickPicksLazyGridState = rememberLazyGridState()
+    val mostPlayedLazyGridState = rememberLazyGridState()
+    val forgottenFavoritesLazyGridState = rememberLazyGridState()
+
+    val storedQuickPicksSource by rememberEnumPreference(
+        QuickPicksSourceKey, defaultValue = QuickPicksSource.YOUTUBE
+    )
+    val quickPicksSource = storedQuickPicksSource.orOffered()
+
+    val scope = rememberCoroutineScope()
+    val lazylistState = rememberLazyListState()
+
+    LaunchedEffect(Unit) {
+        snapshotFlow { lazylistState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+            .collect { lastVisibleIndex ->
+                val len = lazylistState.layoutInfo.totalItemsCount
+                if (lastVisibleIndex != null && lastVisibleIndex >= len - 3) {
+                    viewModel.loadMoreYouTubeItems(homePage?.continuation)
+                }
+            }
+    }
+
+    val localGridItem: @Composable (LocalItem, String) -> Unit = { it, source ->
+        when (it) {
+            is Song -> SongGridItem(
+                song = it,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .combinedClickable(
+                        onClick = {
+                            if (it.id == mediaMetadata?.id) {
+                                playerConnection.togglePlayPause()
+                            } else {
+                                val song = it.toMediaMetadata()
+                                if (song.isLocal) {
+                                    playerConnection.playQueue(
+                                        ListQueue(
+                                            title = source,
+                                            items = listOf(song)
+                                        ),
+                                        origin = PlayOrigin.HOME_ROW,
+                                    )
+                                } else {
+                                    playerConnection.playQueue(YouTubeQueue.radio(song), isRadio = true)
+                                }
+                            }
+                        },
+                        onLongClick = {
+                            haptic.performHapticFeedback(
+                                HapticFeedbackType.LongPress,
+                            )
+                            menuState.show {
+                                SongMenu(
+                                    originalSong = it,
+                                    navController = navController,
+                                    onDismiss = menuState::dismiss,
+                                )
+                            }
+                        },
+                    ),
+                isActive = it.id == mediaMetadata?.id,
+                isPlaying = isPlaying && it.id == mediaMetadata?.id,
+            )
+
+            is Album -> AlbumGridItem(
+                album = it,
+                isActive = it.id == mediaMetadata?.album?.id,
+                isPlaying = isPlaying,
+                coroutineScope = scope,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .combinedClickable(
+                        onClick = {
+                            navController.navigate("album/${it.id}")
+                        },
+                        onLongClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            menuState.show {
+                                AlbumMenu(
+                                    originalAlbum = it,
+                                    navController = navController,
+                                    onDismiss = menuState::dismiss
+                                )
+                            }
+                        }
+                    )
+            )
+
+            is Artist -> ArtistGridItem(
+                artist = it,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .combinedClickable(
+                        onClick = {
+                            navController.navigate("artist/${it.id}")
+                        },
+                        onLongClick = {
+                            haptic.performHapticFeedback(
+                                HapticFeedbackType.LongPress,
+                            )
+                            menuState.show {
+                                ArtistMenu(
+                                    originalArtist = it,
+                                    coroutineScope = scope,
+                                    onDismiss = menuState::dismiss,
+                                )
+                            }
+                        },
+                    ),
+            )
+
+            is Playlist -> {}
+        }
+    }
+
+    val ytGridItem: @Composable (YTItem) -> Unit = { item ->
+        YouTubeGridItem(
+            item = item,
+            isActive = item.id in listOf(mediaMetadata?.album?.id, mediaMetadata?.id),
+            isPlaying = isPlaying,
+            coroutineScope = scope,
+            thumbnailRatio = 1f,
+            modifier = Modifier
+                .combinedClickable(
+                    onClick = {
+                        when (item) {
+                            is SongItem -> playerConnection.playQueue(
+                                YouTubeQueue(
+                                    item.endpoint ?: WatchEndpoint(
+                                        videoId = item.id
+                                    ), item.toMediaMetadata()
+                                ),
+                                isRadio = true,
+                            )
+
+                            is AlbumItem -> navController.navigate("album/${item.id}")
+                            is ArtistItem -> navController.navigate("artist/${item.id}")
+                            is PlaylistItem -> navController.navigate("online_playlist/${item.id}")
+                        }
+                    },
+                    onLongClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        menuState.show {
+                            when (item) {
+                                is SongItem -> YouTubeSongMenu(
+                                    song = item,
+                                    navController = navController,
+                                    onDismiss = menuState::dismiss
+                                )
+
+                                is AlbumItem -> YouTubeAlbumMenu(
+                                    albumItem = item,
+                                    navController = navController,
+                                    onDismiss = menuState::dismiss
+                                )
+
+                                is ArtistItem -> YouTubeArtistMenu(
+                                    artist = item,
+                                    onDismiss = menuState::dismiss
+                                )
+
+                                is PlaylistItem -> YouTubePlaylistMenu(
+                                    navController = navController,
+                                    playlist = item,
+                                    coroutineScope = scope,
+                                    onDismiss = menuState::dismiss
+                                )
+                            }
+                        }
+                    }
+                )
+        )
+    }
+
+    // Back to the first column whichever list fills the row, or a refresh of the YouTube row
+    // left the reader looking at the middle of the new songs. With a kept row, when the cards on
+    // screen change, and not when the new row only confirms the kept one.
+    if (!Unreleased.KEPT_QUICK_PICKS) LaunchedEffect(quickPicks, ytQuickPicks) {
+        quickPicksLazyGridState.scrollToItem(0)
+    }
+
+    // What is actually on screen in Quick picks, in slot order, from whichever source is filling
+    // it. Registered as a build whenever it changes, and each card logged once it has been at least
+    // half visible for half a second while this screen is resumed: a card under the player sheet
+    // or a row scrolled past in a flick is not something the listener passed over.
+    val engineFallback by viewModel.engineFallback.collectWhileShown()
+    val engineReasons by viewModel.engineReasons.collectWhileShown()
+    val leanState by viewModel.leanOnScreen.collectWhileShown()
+    val showReasons by rememberPreference(ShowReasonsKey, defaultValue = true)
+    // YouTube's shelf is the row when it is the source, or when it stands in for the engine. The
+    // view model tidies and logs by the same rule, so the row it tidies is the row drawn here.
+    val ytShelfShown = ytRowOnScreenFor(quickPicksSource, engineFallback, ytQuickPicks?.isNotEmpty() == true)
+    val liveShownSource = when {
+        ytShelfShown -> 1
+        quickPicksSource == QuickPicksSource.COMPARE && engineFallback == 0 -> 3
+        quickPicksSource == QuickPicksSource.ENGINE && engineFallback == 0 -> 2
+        else -> 0
+    }
+    // What fills the grid, null for the skeleton: the row this load has settled, or until then, with
+    // Unreleased.KEPT_QUICK_PICKS, the one kept from before this start. A different row takes the kept
+    // one's place, or any other's, only with no finger on Home and no list moving, so a tap never lands
+    // on a song that was not under it; the same cards take it at once, and nothing moves.
+    // The row this load has settled, null while it loads with nothing to show yet.
+    val settledFill: QuickPicksFill? =
+        if (quickPicksSource == QuickPicksSource.OFF || (quickPicksLoading && ytQuickPicks?.takeIf { ytShelfShown } == null)) null
+        else ytQuickPicks?.takeIf { ytShelfShown }.let { yt ->
+            QuickPicksFill(yt, if (yt == null) quickPicks.orEmpty() else emptyList(), liveShownSource, engineFallback, kept = false)
+        }
+    val keptFill: QuickPicksFill? = if (!Unreleased.KEPT_QUICK_PICKS) null
+        else keptQuickPicks?.let { QuickPicksFill(it.yt, it.local, it.shownSource, it.engineFallback, kept = true) }
+    // His pick of 4 Dec 2026: the kept row, once on screen, stays for the whole visit (HomeViewModel.keptRowHeld); the
+    // row this load settled waits for the next start, or for a pull, a chip or a setting, which let the kept one go.
+    val liveFill: QuickPicksFill? = when {
+        quickPicksSource == QuickPicksSource.OFF -> null
+        keptRowHeld && keptFill != null -> keptFill
+        settledFill != null -> settledFill
+        else -> keptFill
+    }
+    if (Unreleased.KEPT_QUICK_PICKS) LaunchedEffect(keptRowHeld, settledFill?.ids) {
+        val settled = settledFill
+        if (keptRowHeld && settled != null && settled.ids != keptFill?.ids) {
+            viewModel.keepForNextStart(settled.shownSource, settled.ids, settled.yt)
+            LoadTiming.mark("quick picks kept for the next start n=${settled.ids.size} first=${settled.ids.firstOrNull()}")
+        }
+    }
+    var fingerOnHome by remember { mutableStateOf(false) }
+    var heldFill by remember { mutableStateOf(liveFill) }
+    if (Unreleased.KEPT_QUICK_PICKS) LaunchedEffect(liveFill) {
+        val next = liveFill
+        if (LoadTiming.on && next != null && !next.kept) LoadTiming.mark("quick picks live ready n=${next.ids.size} same=${next.ids == heldFill?.ids} kept=${heldFill?.kept}")
+        if (!KeptQuickPicks.swapsNow(heldFill?.ids, next?.ids, held = true)) {
+            snapshotFlow { fingerOnHome || lazylistState.isScrollInProgress || quickPicksLazyGridState.isScrollInProgress }.first { !it }
+            LoadTiming.mark("quick picks swapped n=${next?.ids?.size}")
+        }
+        heldFill = next
+    }
+    // In this very frame when it may be: a row on an empty place, or the same cards.
+    val fill = if (!Unreleased.KEPT_QUICK_PICKS || KeptQuickPicks.swapsNow(heldFill?.ids, liveFill?.ids, held = true)) liveFill else heldFill
+    if (Unreleased.KEPT_QUICK_PICKS) LaunchedEffect(fill?.ids) { if (fill != null) quickPicksLazyGridState.scrollToItem(0) }
+    val shownPicks: List<MediaMetadata> = if (Unreleased.KEPT_QUICK_PICKS) {
+        remember(fill) { fill?.let { f -> f.yt?.map { it.toMediaMetadata() } ?: f.local.map { it.toMediaMetadata() } }.orEmpty() }
+    } else remember(ytQuickPicks, quickPicks, quickPicksSource, engineFallback) {
+        ytQuickPicks?.takeIf { ytShelfShown }?.map { it.toMediaMetadata() }
+            ?: quickPicks.orEmpty().map { it.toMediaMetadata() }
+    }
+    val shownSource = if (Unreleased.KEPT_QUICK_PICKS) fill?.shownSource ?: liveShownSource else liveShownSource
+    if (Unreleased.KEPT_QUICK_PICKS) {
+        // Only a row on screen, the empty text's included; never the skeleton.
+        LaunchedEffect(fill) { if (fill != null) viewModel.quickPicksShown(fill.shownSource, shownPicks, kept = fill.kept, ytSongs = fill.yt) }
+    } else {
+        LaunchedEffect(shownPicks) { if (quickPicksSource != QuickPicksSource.OFF) viewModel.quickPicksShown(shownSource, shownPicks) }
+    }
+    // For the load timing on a test phone (LoadTiming): the frame Home is first drawn in, and the frames Quick picks'
+    // skeleton and its cards first show in, as the list below decides them.
+    val quickPicksCardsShown = if (Unreleased.KEPT_QUICK_PICKS) fill?.isEmpty == false else quickPicksSource != QuickPicksSource.OFF &&
+        !(quickPicksLoading && ytQuickPicks?.takeIf { ytShelfShown } == null) &&
+        (ytQuickPicks?.takeIf { ytShelfShown } != null || quickPicks.orEmpty().isNotEmpty())
+    LaunchedEffect(Unit) { if (LoadTiming.on) { withFrameNanos { }; LoadTiming.mark("home first frame") } }
+    LaunchedEffect(quickPicksCardsShown, quickPicksLoading, fill?.kept) {
+        if (LoadTiming.on) {
+            withFrameNanos { }
+            LoadTiming.mark(if (quickPicksCardsShown) "quick picks shown n=${shownPicks.size} first=${shownPicks.firstOrNull()?.id} kept=${fill?.kept}" else "quick picks not shown, skeleton=$quickPicksLoading kept read=$keptQuickPicksRead")
+        }
+    }
+    var showWhyThese by remember { mutableStateOf(false) }
+    if (showWhyThese) WhyTheseDialog(viewModel = viewModel, navController = navController, onDismiss = { showWhyThese = false })
+    val lifecycleOwner = LocalLifecycleOwner.current
+    // What was just played leaves Quick picks when Home comes back into view, not under the finger.
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.applyTidy() }
+    }
+    val ytPicks = if (Unreleased.KEPT_QUICK_PICKS) fill?.yt else ytQuickPicks?.takeIf { ytShelfShown }
+    val localPicks = if (Unreleased.KEPT_QUICK_PICKS) fill?.local.orEmpty() else quickPicks.orEmpty()
+    val primaryOn = quickPicksSource != QuickPicksSource.OFF
+    val loadingPicks = primaryOn && (if (Unreleased.KEPT_QUICK_PICKS) fill == null else quickPicksLoading && ytPicks == null)
+    val extraPicks = if (Unreleased.ENGINE && includeUnheard) discover.orEmpty() else emptyList()
+    val cards = remember(ytPicks, localPicks, extraPicks, primaryOn, loadingPicks, mostPlayed) {
+        val primary = when {
+            !primaryOn || loadingPicks -> emptyList()
+            ytPicks != null -> ytPicks.map { it.id }
+            else -> localPicks.map { it.id }
+        }
+        val familiar = mostPlayed.orEmpty().take(8).mapTo(HashSet()) { it.id }
+        // Preserve the original slot for menu actions and feedback while varying the first screen.
+        homeCards(primary, extraPicks.map { it.id }).sortedBy { it.id in familiar }
+    }
+    LaunchedEffect(extraPicks) {
+        if (extraPicks.isNotEmpty()) viewModel.discoverShown(extraPicks)
+    }
+    // One viewport drives both sources. Send the original slot numbers back to each recorder.
+    LaunchedEffect(cards, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            try {
+                snapshotFlow {
+                    // The grid knows its own viewport; Home's list says how much of the grid is on
+                    // screen at all. Both have to agree before a card counts as seen.
+                    val outer = lazylistState.layoutInfo
+                    val holder = outer.visibleItemsInfo.firstOrNull { it.key == "quick_picks_grid" }
+                        ?: return@snapshotFlow emptySet()
+                    val info = quickPicksLazyGridState.layoutInfo
+                    seenSlots(
+                        cards = info.visibleItemsInfo.map { CardBox(it.index, it.offset.x, it.offset.y, it.size.width, it.size.height) },
+                        rowViewportStart = info.viewportStartOffset, rowViewportEnd = info.viewportEndOffset,
+                        rowTop = holder.offset, screenTop = outer.viewportStartOffset, screenBottom = outer.viewportEndOffset,
+                    )
+                }.collectLatest { slots ->
+                    val at = System.currentTimeMillis()
+                    val visible = slots.mapNotNull { cards.getOrNull(it) }
+                    val main = visible.filterNot { it.unheard }.mapTo(mutableSetOf()) { it.slot }
+                    val unheard = visible.filter { it.unheard }.mapTo(mutableSetOf()) { it.slot }
+                    if (main.isEmpty()) viewModel.quickPicksInView(emptySet(), at)
+                    if (unheard.isEmpty()) viewModel.discoverInView(emptySet(), at)
+                    if (visible.isNotEmpty()) delay(500)
+                    if (main.isNotEmpty()) {
+                        main.forEach(viewModel::quickPickSeen)
+                        viewModel.quickPicksInView(main, at)
+                    }
+                    if (unheard.isNotEmpty()) {
+                        unheard.forEach(viewModel::discoverSeen)
+                        viewModel.discoverInView(unheard, at)
+                    }
+                }
+            } finally {
+                val at = System.currentTimeMillis()
+                viewModel.quickPicksInView(emptySet(), at)
+                viewModel.discoverInView(emptySet(), at)
+            }
+        }
+    }
+
+    LaunchedEffect(forgottenFavorites) {
+        forgottenFavoritesLazyGridState.scrollToItem(0)
+    }
+
+    // One component owns the gesture, the spinner and the animation between them.
+    //
+    // This was a pullToRefresh modifier on the box plus an Indicator placed by hand, which meant
+    // two things animating one value and disagreeing about when to put it away: it would not
+    // appear for a refresh nobody pulled for, and once made to appear it would not leave. The
+    // library has a composable for exactly this and it should have been used from the start.
+    // That composable as the library writes it, with the pull standing aside while Android takes a
+    // long screenshot, which took the screenshot's scrolling for a pull (LongScreenshots.kt).
+    QuietPullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = { viewModel.pullToRefresh() },
+        state = pullRefreshState,
+        modifier = Modifier.fillMaxSize(),
+        indicator = {
+            // Under the search bar, which the scaffold draws over the top of this box.
+            Indicator(
+                isRefreshing = isRefreshing,
+                state = pullRefreshState,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(top = AppBarHeight),
+            )
+        },
+    ) {
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopStart
+    ) {
+        val listThumbnailSize = (ListThumbnailSize.value * density.density).roundToInt()
+
+        // On a phone a card is nearly the whole width, with a sliver of the next one showing so
+        // it is obvious the row scrolls. It used to leave a tenth of the screen, which is wide
+        // enough to read as a second column starting rather than as a hint. A tablet still gets
+        // two side by side, which is what the 0.475 branch is for.
+        val horizontalLazyGridItemWidthFactor = if (maxWidth * 0.475f >= 320.dp) 0.475f else 0.94f
+        val horizontalLazyGridItemWidth = maxWidth * horizontalLazyGridItemWidthFactor
+        // Each row's snap made again whenever a column's share of the width changes: kept from Home's first
+        // drawing, a Home first drawn on its side (two columns, 0.475) went on snapping upright as if the
+        // columns were half as wide, and a fling stopped a quarter column in, the first column cut at the
+        // left (his S25U, 15 and 18 Nov 2026). The realign below only fixed the position until the next fling.
+        val quickPicksSnapLayoutInfoProvider = remember(quickPicksLazyGridState, horizontalLazyGridItemWidthFactor) {
+            SnapLayoutInfoProvider(
+                lazyGridState = quickPicksLazyGridState,
+                positionInLayout = { layoutSize, itemSize ->
+                    (layoutSize * horizontalLazyGridItemWidthFactor / 2f - itemSize / 2f)
+                }
+            )
+        }
+        val mostPlayedSnapLayoutInfoProvider = remember(mostPlayedLazyGridState, horizontalLazyGridItemWidthFactor) {
+            SnapLayoutInfoProvider(
+                lazyGridState = mostPlayedLazyGridState,
+                positionInLayout = { layoutSize, itemSize ->
+                    (layoutSize * horizontalLazyGridItemWidthFactor / 2f - itemSize / 2f)
+                }
+            )
+        }
+        val forgottenFavoritesSnapLayoutInfoProvider = remember(forgottenFavoritesLazyGridState, horizontalLazyGridItemWidthFactor) {
+            SnapLayoutInfoProvider(
+                lazyGridState = forgottenFavoritesLazyGridState,
+                positionInLayout = { layoutSize, itemSize ->
+                    (layoutSize * horizontalLazyGridItemWidthFactor / 2f - itemSize / 2f)
+                }
+            )
+        }
+
+        // A column is as wide as the screen, so after a turn the scroll offset a row kept belonged to
+        // the other width and left it halfway through a column (snapping only acts after a fling).
+        // Back to a whole column, the same first one the person was looking at, whenever the width changes.
+        LaunchedEffect(horizontalLazyGridItemWidth) {
+            listOf(quickPicksLazyGridState, mostPlayedLazyGridState, forgottenFavoritesLazyGridState).forEach { state ->
+                state.scrollToItem(state.firstVisibleItemIndex)
+            }
+        }
+
+        ScrollToTopManager(navController, lazylistState)
+        LazyColumn(
+            state = lazylistState,
+            contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
+            modifier = if (Unreleased.KEPT_QUICK_PICKS) Modifier.fingerOn { fingerOnHome = it } else Modifier,
+        ) {
+            // The year's InterTune Recap in its season, from its reveal day to the end of January:
+            // the banner at the top of Settings, the same. First of the notes here, as it comes
+            // once a year and the others can wait under it.
+            recapYear?.let { year ->
+                item(key = "recap_banner") {
+                    RecapBanner(year, Modifier.animateItem().padding(horizontal = 12.dp, vertical = 8.dp))
+                }
+            }
+
+            // Same slot reasoning as the poll banner below: above the music sections.
+            // Shown only while YouTube is actually refusing this connection, and it takes itself
+            // away when the back-off expires.
+            item(key = "throttle_banner") {
+                ThrottleBanner(modifier = Modifier.animateItem())
+            }
+
+            // Where YouTube Music has no free plan, why Home and Search have no songs, albums or
+            // mixes (#68). Shown only while YouTube sees the connection there, until Done.
+            item(key = "region_note") {
+                RegionNoteIfClosed(modifier = Modifier.animateItem())
+            }
+
+            // Why search, radios or Home's songs from YouTube stopped loading, where that is clear:
+            // a sign-in YouTube no longer accepts, or a connection that does not reach it. Shown
+            // from the last such failure anywhere in the app (YouTubeTrouble) until something says
+            // otherwise. Signing in again reloads this page by itself.
+            item(key = "why_stopped", contentType = "why_stopped") {
+                WhyStoppedNoteIfAny(
+                    onSignIn = { navController.navigate("login") },
+                    onRetry = { viewModel.refresh(force = true) },
+                    modifier = Modifier.animateItem(),
+                )
+            }
+
+            // What is new since an update, for somebody back after one. First of the three that
+            // can stand here, by the rule the announcement's comment gives below: one line from
+            // the app itself costs the least attention of them.
+            welcomeCard?.let { card ->
+                item(key = "welcome_card") {
+                    WelcomeBanner(
+                        card = card,
+                        onSee = onWelcomeSee,
+                        onDismiss = onWelcomeDismiss,
+                        modifier = Modifier.animateItem(),
+                    )
+                }
+            }
+
+            // A word from the app itself too, so beside the card above and ahead of the two below.
+            // Forgotten as it is first drawn: it is said once, and stays up until it is answered.
+            if (autoBlockerNote) {
+                item(key = "auto_blocker_note") {
+                    LaunchedEffect(Unit) { onAutoBlockerNoteShown() }
+                    AutoBlockerNote(
+                        onOpen = onAutoBlockerNoteOpen,
+                        onDone = onAutoBlockerNoteDone,
+                        modifier = Modifier.animateItem(),
+                    )
+                }
+            }
+
+            // Above the music sections: visible without being in the way, and it
+            // scrolls off with everything else rather than pinning itself to the top.
+            // Above the question, because a notice is read once and a question is answered once,
+            // and the one that costs less attention should come first. Both can be present.
+            pendingAnnouncement?.let { note ->
+                item(key = "announcement_banner") {
+                    AnnouncementBanner(
+                        announcement = note,
+                        onOpen = { showAnnouncement = true },
+                        onDismiss = { scope.launch { pollChecker.dismissAnnouncement(note.id) } },
+                        modifier = Modifier.animateItem(),
+                    )
+                }
+            }
+
+            pendingPoll?.let { poll ->
+                item(key = "poll_banner") {
+                    PollBanner(
+                        poll = poll,
+                        onOpen = { showPoll = true },
+                        onDismiss = { scope.launch { pollChecker.dismiss(poll.id) } },
+                        modifier = Modifier.animateItem(),
+                    )
+                }
+            }
+
+            item(key = "most_played_title", contentType = HOME_TITLE) {
+                NavigationTitle(
+                    title = stringResource(R.string.home_most_played),
+                    modifier = Modifier.animateItem()
+                )
+            }
+
+            val rankedSongs = mostPlayed.orEmpty()
+            if (rankedSongs.isNotEmpty()) {
+                item(key = "most_played_grid", contentType = HOME_SONG_GRID) {
+                    val queueTitle = stringResource(R.string.home_most_played)
+                    // take min in case list size is less than 4
+                    val rows = min(4, rankedSongs.size)
+                    LazyHorizontalGrid(
+                        state = mostPlayedLazyGridState,
+                        rows = GridCells.Fixed(rows),
+                        flingBehavior = rememberSnapFlingBehavior(mostPlayedSnapLayoutInfoProvider),
+                        contentPadding = WindowInsets.systemBars
+                            .only(WindowInsetsSides.Horizontal)
+                            .asPaddingValues(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(ListItemHeight * rows)
+                            .animateItem()
+                    ) {
+                        itemsIndexed(
+                            items = rankedSongs,
+                            key = { _, song -> song.id }
+                        ) { index, originalSong ->
+                            SongListItem(
+                                song = originalSong,
+                                navController = navController,
+
+                                isActive = originalSong.id == mediaMetadata?.id,
+                                isPlaying = isPlaying && originalSong.id == mediaMetadata?.id,
+                                inSelectMode = null,
+                                isSelected = false,
+                                onSelectedChange = {},
+                                swipeEnabled = false,
+
+                                thumbnailSize = listThumbnailSize,
+                                onPlay = {
+                                    playerConnection.playQueue(
+                                        ListQueue(
+                                            title = queueTitle,
+                                            items = rankedSongs.map { it.toMediaMetadata() },
+                                            startIndex = index,
+                                            songPicked = true,
+                                        ),
+                                        origin = PlayOrigin.HOME_ROW,
+                                    )
+                                },
+                                modifier = Modifier.width(horizontalLazyGridItemWidth)
+                            )
+                        }
+                    }
+                }
+            } else if (mostPlayed != null) {
+                item(key = "most_played_empty", contentType = "most_played_empty") {
+                    Text(
+                        stringResource(R.string.home_most_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).animateItem(),
+                    )
+                }
+            }
+
+            // A single recommendation grid preserves both original sources and their controls.
+            if (!primaryOn && extraPicks.isEmpty()) {
+                // All sources are disabled or there is no discovery data.
+            } else if (loadingPicks && cards.isEmpty()) {
+                item(key = "quick_picks_title", contentType = HOME_TITLE) {
+                    NavigationTitle(
+                        title = stringResource(R.string.home_recommended),
+                        modifier = Modifier.animateItem()
+                    )
+                }
+                // The engine's chips stay put while its row builds, so they do not drop in with the
+                // songs and push the page down, and a chip can be picked before the row arrives.
+                if (primaryOn && quickPicksSource.hasChips && engineFallback == 0) {
+                    item(key = "context_chips") {
+                        ContextChipRow(
+                            viewModel = viewModel,
+                            modifier = Modifier.animateItem().tourTarget(Tour.QUICK_PICKS_CHIPS),
+                        )
+                    }
+                }
+                // While the kept row is read, a few milliseconds as Home opens, the grid's place stays
+                // empty rather than shimmer for a frame or two before the songs.
+                if (Unreleased.KEPT_QUICK_PICKS && !keptQuickPicksRead) item(key = "quick_picks_loading", contentType = "quick_picks_reading") {
+                    Box(modifier = Modifier.fillMaxWidth().height(ListItemHeight * 4).animateItem())
+                } else item(key = "quick_picks_loading", contentType = "quick_picks_loading") {
+                    LazyHorizontalGrid(
+                        rows = GridCells.Fixed(4),
+                        userScrollEnabled = false,
+                        contentPadding = WindowInsets.systemBars
+                            .only(WindowInsetsSides.Horizontal)
+                            .asPaddingValues(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(ListItemHeight * 4)
+                            .shimmer()
+                            .animateItem()
+                    ) {
+                        items(6) {
+                            ListItemPlaceHolder(
+                                modifier = Modifier.width(horizontalLazyGridItemWidth)
+                            )
+                        }
+                    }
+                }
+            } else {
+                item(key = "quick_picks_title", contentType = HOME_TITLE) {
+                    NavigationTitle(
+                        title = stringResource(R.string.home_recommended),
+                        onClick = if ((quickPicksSource == QuickPicksSource.ENGINE || quickPicksSource == QuickPicksSource.COMPARE) && engineFallback == 0) ({ showWhyThese = true }) else null,
+                        label = if (!primaryOn || loadingPicks) null else when (quickPicksLabelKind(quickPicksSource, if (Unreleased.KEPT_QUICK_PICKS) fill?.engineFallback ?: engineFallback else engineFallback, ytPicksShown = ytPicks != null, localPicksNonEmpty = localPicks.isNotEmpty(), leaning = leanState?.heading != null)) {
+                            QuickPicksLabelKind.TRY_BOTH -> stringResource(R.string.quick_picks_try_both_label)
+                            QuickPicksLabelKind.LIBRARY -> stringResource(R.string.quick_picks_showing_library)
+                            QuickPicksLabelKind.YOUTUBE -> stringResource(R.string.quick_picks_showing_youtube)
+                            QuickPicksLabelKind.LEAN -> leanState?.let { leanHeadingText(it) }
+                            QuickPicksLabelKind.NONE -> null
+                        },
+                        modifier = Modifier.animateItem()
+                    )
+                }
+
+                if (primaryOn && quickPicksSource.hasChips && engineFallback == 0) {
+                    item(key = "context_chips") {
+                        ContextChipRow(
+                            viewModel = viewModel,
+                            modifier = Modifier.animateItem().tourTarget(Tour.QUICK_PICKS_CHIPS),
+                        )
+                    }
+                }
+                if (cards.isNotEmpty()) {
+                    item(key = "quick_picks_grid", contentType = HOME_SONG_GRID) {
+                        LazyHorizontalGrid(
+                            state = quickPicksLazyGridState,
+                            rows = GridCells.Fixed(min(4, cards.size)),
+                            flingBehavior = rememberSnapFlingBehavior(quickPicksSnapLayoutInfoProvider),
+                            contentPadding = WindowInsets.systemBars
+                                .only(WindowInsetsSides.Horizontal)
+                                .asPaddingValues(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(ListItemHeight * min(4, cards.size))
+                                .animateItem()
+                        ) {
+                            itemsIndexed(cards, key = { _, card -> card.id }) { _, card ->
+                                val slot = card.slot
+                                if (card.unheard) {
+                                    val originalSong = extraPicks[slot]
+                                    SongListItem(
+                                        song = originalSong,
+                                        navController = navController,
+
+                                        isActive = originalSong.id == mediaMetadata?.id,
+                                        isPlaying = isPlaying && originalSong.id == mediaMetadata?.id,
+                                        inSelectMode = null,
+                                        isSelected = false,
+                                        onSelectedChange = {},
+                                        swipeEnabled = false,
+
+                                        thumbnailSize = listThumbnailSize,
+                                        caption = if (showReasons) discoverReasons[originalSong.id]?.let { reasonText(it) } else null,
+                                        onExclude = if (Unreleased.ENGINE) ({ kind, reason -> viewModel.excludeSong(originalSong, kind, reason) }) else null,
+                                        // A radio from the song, as Quick picks starts one.
+                                        onPlay = {
+                                            val tappedAt = System.currentTimeMillis()
+                                            viewModel.discoverTapped(slot, tappedAt)
+                                            playerConnection.playQueue(
+                                                if (originalSong.song.isLocal) ListQueue(
+                                                    title = recommendationTitle,
+                                                    items = extraPicks.map { it.toMediaMetadata() },
+                                                    startIndex = slot,
+                                                    songPicked = true,
+                                                ) else YouTubeQueue.radio(originalSong.toMediaMetadata()),
+                                                isRadio = !originalSong.song.isLocal,
+                                                origin = PlayOrigin.DISCOVER,
+                                                originSlot = slot,
+                                                tappedAt = tappedAt,
+                                            )
+                                        },
+                                        modifier = Modifier.width(horizontalLazyGridItemWidth)
+                                    )
+                                } else if (ytPicks != null) {
+                                    val song = ytPicks[slot]
+                                    // The song's menu, from a long press or the row's dots: YouTube's
+                                    // picks had no dots while the library's rows beside them did.
+                                    val openMenu = {
+                                        menuState.show {
+                                            YouTubeSongMenu(
+                                                song = song,
+                                                navController = navController,
+                                                onDismiss = menuState::dismiss,
+                                                onExclude = if (Unreleased.ENGINE) ({ kind, reason -> viewModel.excludeYt(song, kind, reason) }) else null
+                                            )
+                                        }
+                                    }
+                                    YouTubeListItem(
+                                        item = song,
+                                        isActive = song.id == mediaMetadata?.id,
+                                        isPlaying = isPlaying && song.id == mediaMetadata?.id,
+                                        trailingContent = {
+                                            IconButton(
+                                                onClick = {
+                                                    openMenu()
+                                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                                }
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.MoreVert,
+                                                    contentDescription = stringResource(R.string.options)
+                                                )
+                                            }
+                                        },
+                                        modifier = Modifier
+                                            .width(horizontalLazyGridItemWidth)
+                                            .combinedClickable(
+                                                onClick = {
+                                                    if (song.id == mediaMetadata?.id) {
+                                                        playerConnection.togglePlayPause()
+                                                    } else {
+                                                        val tappedAt = System.currentTimeMillis()
+                                                        viewModel.quickPickTapped(slot, tappedAt)
+                                                        playerConnection.playQueue(
+                                                            YouTubeQueue.radio(song.toMediaMetadata()),
+                                                            isRadio = true,
+                                                            origin = PlayOrigin.QUICK_PICKS,
+                                                            originSlot = slot,
+                                                            tappedAt = tappedAt,
+                                                            discoverRow = viewModel.quickPickKeepsToNeverHeard(shownSource),
+                                                        )
+                                                    }
+                                                },
+                                                onLongClick = {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                    openMenu()
+                                                }
+                                            )
+                                    )
+                                } else {
+                                    val originalSong = localPicks[slot]
+                                    SongListItem(
+                                        song = originalSong,
+                                        navController = navController,
+
+                                        isActive = originalSong.id == mediaMetadata?.id,
+                                        isPlaying = isPlaying && originalSong.id == mediaMetadata?.id,
+                                        inSelectMode = null,
+                                        isSelected = false,
+                                        onSelectedChange = {},
+                                        swipeEnabled = false,
+
+                                        thumbnailSize = listThumbnailSize,
+                                        caption = if (showReasons && (shownSource == 2 || shownSource == 3)) engineReasons[originalSong.id]?.firstOrNull()?.let { reasonText(it) } else null,
+                                        onExclude = if (Unreleased.ENGINE) ({ kind, reason -> viewModel.excludeSong(originalSong, kind, reason) }) else null,
+                                        onPlay = {
+                                            val tappedAt = System.currentTimeMillis()
+                                            viewModel.quickPickTapped(slot, tappedAt)
+                                            playerConnection.playQueue(
+                                                if (originalSong.song.isLocal) ListQueue(
+                                                    title = recommendationTitle,
+                                                    items = localPicks.map { it.toMediaMetadata() },
+                                                    startIndex = slot,
+                                                    songPicked = true,
+                                                ) else YouTubeQueue.radio(originalSong.toMediaMetadata()),
+                                                isRadio = !originalSong.song.isLocal,
+                                                origin = PlayOrigin.QUICK_PICKS,
+                                                originSlot = slot,
+                                                tappedAt = tappedAt,
+                                                // The row built under Discover: its queue too holds only songs never heard.
+                                                discoverRow = viewModel.quickPickKeepsToNeverHeard(shownSource),
+                                            )
+                                        },
+                                        modifier = Modifier.width(horizontalLazyGridItemWidth)
+                                    )
+                                }
+                            }
+                        }
+                    }
+            
+                } else {
+                    item(key = "quick_picks_empty", contentType = "quick_picks_empty") {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(ListItemHeight * 2)
+                                .animateItem()
+                        ) {
+                            Text(
+                                text = stringResource(R.string.home_recommended_empty),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 32.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            forgottenFavorites?.takeIf { it.isNotEmpty() }?.let { forgottenFavorites ->
+                item(key = "forgotten_title", contentType = HOME_TITLE) {
+                    NavigationTitle(
+                        title = stringResource(R.string.forgotten_favorites),
+                        modifier = Modifier.animateItem()
+                    )
+                }
+
+                item(key = "forgotten_grid", contentType = HOME_SONG_GRID) {
+                    val queueTitle = stringResource(R.string.forgotten_favorites)
+                    // take min in case list size is less than 4
+                    val rows = min(4, forgottenFavorites.size)
+                    LazyHorizontalGrid(
+                        state = forgottenFavoritesLazyGridState,
+                        rows = GridCells.Fixed(rows),
+                        flingBehavior = rememberSnapFlingBehavior(forgottenFavoritesSnapLayoutInfoProvider),
+                        contentPadding = WindowInsets.systemBars
+                            .only(WindowInsetsSides.Horizontal)
+                            .asPaddingValues(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(ListItemHeight * rows)
+                            .animateItem()
+                    ) {
+                        itemsIndexed(
+                            items = forgottenFavorites,
+                            key = { _, song -> song.id }
+                        ) { index, originalSong ->
+                            SongListItem(
+                                song = originalSong,
+                                navController = navController,
+
+                                isActive = originalSong.id == mediaMetadata?.id,
+                                isPlaying = isPlaying && originalSong.id == mediaMetadata?.id,
+                                inSelectMode = null,
+                                isSelected = false,
+                                onSelectedChange = {},
+                                swipeEnabled = false,
+
+                                thumbnailSize = listThumbnailSize,
+                                onPlay = {
+                                    playerConnection.playQueue(
+                                        ListQueue(
+                                            title = queueTitle,
+                                            items = forgottenFavorites.map { it.toMediaMetadata() },
+                                            startIndex = index,
+                                            songPicked = true,
+                                        ),
+                                        origin = PlayOrigin.HOME_ROW,
+                                    )
+                                },
+                                modifier = Modifier.width(horizontalLazyGridItemWidth)
+                            )
+                        }
+                    }
+                }
+            }
+
+            keepListening?.takeIf { it.isNotEmpty() }?.let { keepListening ->
+                item(key = "keep_title", contentType = HOME_TITLE) {
+                    NavigationTitle(
+                        title = stringResource(R.string.keep_listening),
+                        modifier = Modifier.animateItem()
+                    )
+                }
+
+                item(key = "keep_grid", contentType = "keep_grid") {
+                    val rows = if (keepListening.size > 6) 2 else 1
+                    LazyHorizontalGrid(
+                        state = rememberLazyGridState(),
+                        rows = GridCells.Fixed(rows),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height((GridThumbnailHeight + 24.dp + with(LocalDensity.current) {
+                                MaterialTheme.typography.bodyLarge.lineHeight.toDp() * 2 +
+                                        MaterialTheme.typography.bodyMedium.lineHeight.toDp() * 2
+                            }) * rows)
+                            .animateItem()
+                    ) {
+                        items(keepListening, key = { localKey(it) }, contentType = { localKind(it) }) {
+                            localGridItem(it, stringResource(R.string.keep_listening))
+                        }
+                    }
+                }
+            }
+
+            accountPlaylists?.takeIf { it.isNotEmpty() }?.let { accountPlaylists ->
+                item(key = "account_title", contentType = HOME_TITLE) {
+                    NavigationTitle(
+                        title = stringResource(R.string.your_youtube_playlists),
+                        onClick = {
+                            navController.navigate("account")
+                        },
+                        modifier = Modifier.animateItem()
+                    )
+                }
+
+                item(key = "account_row", contentType = HOME_ROW) {
+                    LazyRow(
+                        contentPadding = WindowInsets.systemBars
+                            .only(WindowInsetsSides.Horizontal)
+                            .asPaddingValues(),
+                        modifier = Modifier.animateItem()
+                    ) {
+                        items(
+                            items = accountPlaylists,
+                            key = { it.id },
+                        ) { item ->
+                            ytGridItem(item)
+                        }
+                    }
+                }
+            }
+
+            similarRecommendations?.forEachIndexed { index, it ->
+                item(key = "similar_title:$index", contentType = HOME_TITLE) {
+                    NavigationTitle(
+                        label = stringResource(R.string.similar_to),
+                        title = it.title.title,
+                        thumbnail = it.title.thumbnailUrl?.let { thumbnailUrl ->
+                            {
+                                val shape =
+                                    if (it.title is Artist) CircleShape else RoundedCornerShape(
+                                        ThumbnailCornerRadius
+                                    )
+                                AsyncImage(
+                                    model = thumbnailUrl,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(ListThumbnailSize)
+                                        .clip(shape)
+                                )
+                            }
+                        },
+                        onClick = {
+                            when (it.title) {
+                                is Song -> navController.navigate("album/${it.title.album!!.id}")
+                                is Album -> navController.navigate("album/${it.title.id}")
+                                is Artist -> navController.navigate("artist/${it.title.id}")
+                                is Playlist -> {}
+                            }
+                        },
+                        modifier = Modifier.animateItem()
+                    )
+                }
+
+                item(key = "similar_row:$index", contentType = HOME_ROW) {
+                    LazyRow(
+                        contentPadding = WindowInsets.systemBars
+                            .only(WindowInsetsSides.Horizontal)
+                            .asPaddingValues(),
+                        modifier = Modifier.animateItem()
+                    ) {
+                        // By place as well as by id: a shelf may hold the same item twice.
+                        itemsIndexed(it.items, key = { i, item -> "$i:${item.id}" }, contentType = { _, item -> ytKind(item) }) { _, item ->
+                            ytGridItem(item)
+                        }
+                    }
+                }
+            }
+
+            homePage?.sections?.forEachIndexed { index, it ->
+                item(key = "home_title:$index", contentType = HOME_TITLE) {
+                    NavigationTitle(
+                        title = it.title,
+                        label = it.label,
+                        thumbnail = it.thumbnail?.let { thumbnailUrl ->
+                            {
+                                val shape =
+                                    if (it.endpoint?.isArtistEndpoint == true) CircleShape else RoundedCornerShape(
+                                        ThumbnailCornerRadius
+                                    )
+                                AsyncImage(
+                                    model = thumbnailUrl,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(ListThumbnailSize)
+                                        .clip(shape)
+                                )
+                            }
+                        },
+                        onClick = it.endpoint?.browseId?.let { browseId ->
+                            {
+                                if (browseId == "FEmusic_moods_and_genres")
+                                    navController.navigate("mood_and_genres")
+                                else
+                                    navController.navigate("browse/$browseId")
+                            }
+                        },
+                        modifier = Modifier.animateItem()
+                    )
+                }
+
+                item(key = "home_row:$index", contentType = HOME_ROW) {
+                    LazyRow(
+                        contentPadding = WindowInsets.systemBars
+                            .only(WindowInsetsSides.Horizontal)
+                            .asPaddingValues(),
+                        modifier = Modifier.animateItem()
+                    ) {
+                        // By place as well as by id: a shelf may hold the same item twice.
+                        itemsIndexed(it.items, key = { i, item -> "$i:${item.id}" }, contentType = { _, item -> ytKind(item) }) { _, item ->
+                            ytGridItem(item)
+                        }
+                    }
+                }
+            }
+
+            if (homePage?.continuation != null && homePage?.sections?.isNotEmpty() == true) {
+                item(key = "home_more", contentType = HOME_SHIMMER) {
+                    ShimmerHost(
+                        modifier = Modifier.animateItem()
+                    ) {
+                        TextPlaceholder(
+                            height = 36.dp,
+                            modifier = Modifier
+                                .padding(12.dp)
+                                .width(250.dp),
+                        )
+                        LazyRow {
+                            items(4) {
+                                GridItemPlaceHolder()
+                            }
+                        }
+                    }
+                }
+            }
+
+            explorePage?.moodAndGenres?.let { moodAndGenres ->
+                item(key = "moods_title", contentType = HOME_TITLE) {
+                    NavigationTitle(
+                        title = stringResource(R.string.mood_and_genres),
+                        onClick = {
+                            navController.navigate("mood_and_genres")
+                        },
+                        modifier = Modifier.animateItem()
+                    )
+                }
+                item(key = "moods_grid", contentType = "moods_grid") {
+                    LazyHorizontalGrid(
+                        rows = GridCells.Fixed(4),
+                        contentPadding = PaddingValues(6.dp),
+                        modifier = Modifier
+                            .height((MoodAndGenresButtonHeight + 12.dp) * 4 + 12.dp)
+                            .animateItem()
+                    ) {
+                        itemsIndexed(moodAndGenres, key = { i, it -> "$i:${it.title}" }, contentType = { _, _ -> "mood" }) { _, it ->
+                            MoodAndGenresButton(
+                                title = it.title,
+                                onClick = {
+                                    navController.navigate("youtube_browse/${it.endpoint.browseId}?params=${it.endpoint.params}")
+                                },
+                                modifier = Modifier
+                                    .padding(6.dp)
+                                    .width(180.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (isLoading) {
+                item(key = "loading", contentType = HOME_SHIMMER) {
+                    ShimmerHost(
+                        modifier = Modifier.animateItem()
+                    ) {
+                        TextPlaceholder(
+                            height = 36.dp,
+                            modifier = Modifier
+                                .padding(12.dp)
+                                .width(250.dp),
+                        )
+                        LazyRow {
+                            items(4) {
+                                GridItemPlaceHolder()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        LazyColumnScrollbar(
+            state = lazylistState,
+        )
+
+        // Below the search bar, not behind it.
+    }
+    }
+
+    // Its own dialog, not inside the poll's. Nested there it only ever drew while a poll was open,
+    // so with no poll pending, which is the usual case, tapping the banner did nothing and the
+    // announcement's text and link could not be reached at all.
+    if (showAnnouncement) {
+        pendingAnnouncement?.let { note ->
+            LaunchedEffect(note.id) { pollChecker.viewed(note.id, note.text.title, isAnnouncement = true) }
+            AnnouncementDialog(
+                announcement = note,
+                onDismiss = {
+                    showAnnouncement = false
+                    // Opening it is what deals with it; it does not come back tomorrow.
+                    scope.launch { pollChecker.dismissAnnouncement(note.id) }
+                },
+            )
+        }
+    }
+
+    // Only ever opened by tapping the banner. Closing without answering leaves the question
+    // unanswered rather than marking it dealt with, so the banner stays until it is dismissed.
+    pendingPoll?.takeIf { showPoll }?.let { poll ->
+        LaunchedEffect(poll.id) { pollChecker.viewed(poll.id, poll.question, isAnnouncement = false) }
+        PollDialog(
+            poll = poll,
+            onSubmit = { chosen, otherText ->
+                showPoll = false
+                scope.launch { pollChecker.answer(poll, chosen, otherText) }
+            },
+            onClose = { showPoll = false },
+        )
+    }
+}
+
+/** The caption's words for a reason the engine gave. */
+@Composable
+private fun reasonText(reason: CardReason): String = when (reason.key) {
+    "x_seed" -> reason.arg?.let { stringResource(R.string.reason_seed, it) } ?: stringResource(R.string.reason_activation)
+    "x_art" -> reason.arg?.let { stringResource(R.string.reason_artist, it) } ?: stringResource(R.string.reason_activation)
+    "x_dorm" -> stringResource(R.string.reason_dormant)
+    "x_like" -> stringResource(R.string.reason_like)
+    "x_ctx" -> reason.arg?.toIntOrNull()?.let { chip ->
+        val name = when (chip) { ContextChip.FOCUS -> R.string.chip_focus; ContextChip.CHILL -> R.string.chip_chill; else -> R.string.chip_party }
+        stringResource(R.string.reason_context_mood, stringResource(name))
+    } ?: stringResource(R.string.reason_context)
+    "x_co" -> stringResource(R.string.reason_co)
+    "new_to_you" -> stringResource(R.string.reason_new)
+    "wildcard" -> stringResource(R.string.reason_wildcard)
+    else -> stringResource(R.string.reason_activation)
+}
+
+/** The first chip's name: Auto, or the short name of the chosen lean. */
+internal fun leanChipName(lean: Lean): Int = when (lean) {
+    Lean.AUTO -> R.string.chip_auto
+    Lean.ARTIST -> R.string.chip_lean_artist
+    Lean.FORGOTTEN -> R.string.chip_lean_forgotten
+    Lean.SIMILAR -> R.string.chip_lean_similar
+}
+
+/**
+ * A lean in the words of the setting, which are the poll's. The one place they are looked up, for
+ * the setting's options and for Why these?, so a lean reads the same wherever it is named.
+ */
+internal fun leanOptionName(lean: Lean): Int = when (lean) {
+    Lean.AUTO -> R.string.quick_picks_lean_auto
+    Lean.ARTIST -> R.string.quick_picks_lean_artist
+    Lean.FORGOTTEN -> R.string.quick_picks_lean_forgotten
+    Lean.SIMILAR -> R.string.quick_picks_lean_similar
+}
+
+/** The heading over Quick picks under a lean: what it leans toward, and whether it ran short. */
+@Composable
+private fun leanHeadingText(state: LeanOnScreen): String? {
+    val kind = state.heading ?: return null
+    val context = LocalContext.current
+    val base = when (state.applied) {
+        Lean.AUTO -> return null
+        Lean.ARTIST -> stringResource(R.string.quick_picks_leaning_artist)
+        Lean.FORGOTTEN -> stringResource(R.string.quick_picks_leaning_forgotten)
+        Lean.SIMILAR -> state.lastSessionEndedAt?.let { at ->
+            // The time alone today, with the date before it on an earlier day.
+            val sameDay = android.text.format.DateUtils.isToday(at)
+            val flags = android.text.format.DateUtils.FORMAT_SHOW_TIME or
+                (if (sameDay) 0 else android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_ABBREV_MONTH)
+            stringResource(R.string.quick_picks_leaning_similar_last, android.text.format.DateUtils.formatDateTime(context, at, flags))
+        } ?: stringResource(R.string.quick_picks_leaning_similar)
+    }
+    return when (kind) {
+        LeanHeadingKind.LEANING -> base
+        LeanHeadingKind.SHORT -> stringResource(R.string.quick_picks_leaning_short, base, state.onScreen)
+        LeanHeadingKind.NOTHING -> if (state.forgottenHasNothing) stringResource(R.string.quick_picks_leaning_forgotten_none)
+            else stringResource(R.string.quick_picks_leaning_none, base)
+    }
+}
+
+/** Why these? The seeds the row was built around (each can be turned down), the lanes and their quotas, and the exclusions in force. */
+@Composable
+private fun WhyTheseDialog(viewModel: HomeViewModel, navController: NavController, onDismiss: () -> Unit) {
+    val seeds by viewModel.engineSeeds.collectWhileShown()
+    val quotas by viewModel.engineQuotas.collectWhileShown()
+    val exclusions by viewModel.activeExclusions.collectWhileShown(0)
+    val adventurousness by rememberPreference(AdventurousnessKey, defaultValue = DefaultAdventurousness)
+    val leanState by viewModel.leanOnScreen.collectWhileShown()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.why_these)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.why_these_seeds), style = MaterialTheme.typography.titleSmall)
+                seeds.forEach { (id, title) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(title, modifier = Modifier.weight(1f), maxLines = 1, style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = { viewModel.rejectSeed(id) }) { Text(stringResource(R.string.why_these_not_this_one)) }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                // Counted on the row on screen, so it is true under Try both as well.
+                leanState?.let { s ->
+                    Text(stringResource(R.string.why_these_lean, stringResource(leanOptionName(s.applied)), s.onScreen, s.shown), style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(8.dp))
+                }
+                Text(stringResource(R.string.why_these_lanes), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    listOf(
+                        stringResource(R.string.why_these_lane_related, quotas[Lane.RELATED] ?: 0),
+                        stringResource(R.string.why_these_lane_again, quotas[Lane.AGAIN] ?: 0),
+                        stringResource(R.string.why_these_lane_artist, quotas[Lane.ARTIST] ?: 0),
+                        pluralStringResource(R.plurals.why_these_lane_rediscover, quotas[Lane.REDISCOVER] ?: 0, quotas[Lane.REDISCOVER] ?: 0),
+                        stringResource(R.string.why_these_lane_explore, quotas[Lane.EXPLORE] ?: 0),
+                    ).joinToString("\n"),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.why_these_dial, adventurousness), style = MaterialTheme.typography.bodyMedium)
+                Text(pluralStringResource(R.plurals.why_these_exclusions, exclusions, exclusions), style = MaterialTheme.typography.bodyMedium)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } },
+        dismissButton = { TextButton(onClick = { onDismiss(); navController.navigate("settings/recommendations/exclusions") }) { Text(stringResource(R.string.why_these_manage)) } },
+    )
+}
+
+/** The declared context, kept until changed: Auto, Discover, Favourites, and three moods that learn from what is played while they are on. */
+@Composable
+private fun ContextChipRow(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
+    val (chip, onChipChange) = rememberPreference(ContextChipKey, defaultValue = ContextChip.AUTO)
+    val tagged by viewModel.engineChipTagged.collectWhileShown()
+    // While a lean is chosen the first chip carries its short name, in the same place and at the
+    // same size, so "Auto" means one thing on screen at a time.
+    val lean by viewModel.quickPicksLean.collectWhileShown()
+    val names = listOf(
+        ContextChip.AUTO to stringResource(leanChipName(lean)), ContextChip.DISCOVER to stringResource(R.string.chip_discover),
+        ContextChip.FAVOURITES to stringResource(R.string.chip_favourites), ContextChip.FOCUS to stringResource(R.string.chip_focus),
+        ContextChip.CHILL to stringResource(R.string.chip_chill), ContextChip.PARTY to stringResource(R.string.chip_party),
+    )
+    Column(modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                names.forEach { (value, name) ->
+                    FilterChip(
+                        selected = chip == value,
+                        onClick = { if (chip != value) { onChipChange(value); viewModel.chipChanged() } },
+                        label = { Text(name) },
+                    )
+                }
+            }
+            // Outside the scrolling row on purpose: a chip row wider than the screen would
+            // otherwise carry the explanation off the right hand edge.
+            ExplainButton(
+                title = stringResource(R.string.context_chips),
+                body = stringResource(R.string.context_chips_info),
+                modifier = Modifier.padding(end = 4.dp),
+            )
+        }
+        if (chip in ContextChip.MOODS && tagged in 0 until ContextChip.MIN_TAGGED) {
+            Text(
+                text = stringResource(R.string.chip_learning, names.first { it.first == chip }.second, tagged, ContextChip.MIN_TAGGED),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
+    }
+}
+
+// What Home's rows are, so that a row going off screen is reused for one of its kind as the page
+// scrolls, and not composed into something else.
+private const val HOME_TITLE = "title"
+private const val HOME_ROW = "row"
+private const val HOME_SONG_GRID = "song_grid"
+private const val HOME_SHIMMER = "shimmer"
+
+/** A library item's key in a row of Home: what it is and its id, so that a song and an album can never be taken for one. */
+private fun localKey(item: LocalItem): String = "${localKind(item)}:${item.id}"
+
+private fun localKind(item: LocalItem): String = when (item) {
+    is Song -> "song"
+    is Album -> "album"
+    is Artist -> "artist"
+    is Playlist -> "playlist"
+}
+
+private fun ytKind(item: YTItem): String = when (item) {
+    is SongItem -> "song"
+    is AlbumItem -> "album"
+    is ArtistItem -> "artist"
+    is PlaylistItem -> "playlist"
+}

@@ -1,0 +1,24 @@
+<resources>
+    <string name="home_most_played">Most Played</string>
+    <string name="home_most_empty">Play a song to start your listening history.</string>
+    <string name="home_recommended">Recommended for You</string>
+    <string name="home_recommended_empty">Play or like songs to get recommendations.</string>
+    <string name="home_unheard">Include unheard songs</string>
+    <string name="home_unheard_info">Add suggestions you have never played to Recommended for You.</string>
+    <string name="compact_nav">Hide navigation labels</string>
+    <string name="compact_nav_info">Keep only the icons in the bottom bar and navigation rail.</string>
+    <string name="compact_maximum_refresh">Maximum refresh rate</string>
+    <string name="compact_maximum_refresh_info">Request the fastest rate at the current resolution. Battery Saver takes priority. May use more power.</string>
+    <string name="compact_larger_controls">Larger control icons</string>
+    <string name="compact_larger_controls_info">Enlarge icons in the bottom bar, mini-player and player.</string>
+    <string name="compact_mini_progress">Mini-player progress</string>
+    <string name="compact_mini_progress_info">Show a thin line under the current track.</string>
+    <string name="compact_bold_progress">Bolder progress bars</string>
+    <string name="compact_bold_progress_info">Increase track thickness and the size of the seek handle.</string>
+    <string name="compact_room">Start or join a listening room</string>
+    <string name="compact_history_here">Open History here to revisit the songs you played.</string>
+    <string name="compact_room_here">Open a listening room here, even when nothing is playing.</string>
+    <string name="compact_source">Recommendation source</string>
+    <string name="compact_source_info">Choose online picks or use your listening history, favorites and artists. Experimental options let you compare local and online recommendations.</string>
+    <string name="compact_source_basic">Choose online suggestions or local matches based on your history, favorites and artists.</string>
+</resources>

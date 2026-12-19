@@ -1,0 +1,61 @@
+name: Radify Compact APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check for bundled dependency sources
+        id: modules
+        run: |
+          if [[ ! -f taglib/src/main/cpp/taglib/3rdparty/utfcpp/source/utf8.h ||
+                ! -f taglib/src/main/cpp/taglib/CMakeLists.txt ||
+                ! -f taglib/build.gradle.kts ||
+                ! -f innertubex/src/commonMain/kotlin/com/metrolist/innertubex/sabr/SabrAudioStream.kt ||
+                ! -f ffMetadataEx/src/main/cpp/CMakeLists.txt ||
+                ! -f ffMetadataEx/build.gradle.kts ]]; then
+            echo "restore=true" >> "$GITHUB_OUTPUT"
+          fi
+          chmod +x gradlew
+      - name: Restore the pinned dependencies when missing
+        if: steps.modules.outputs.restore == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ItzSkyeYT/InterTune
+          ref: c6480deedefadfeb2a8c5af103b164a5e227c58e
+          submodules: recursive
+          persist-credentials: false
+          path: upstream-modules
+      - name: Fill missing submodules
+        if: steps.modules.outputs.restore == 'true'
+        run: |
+          for module in taglib innertubex ffMetadataEx; do
+            mkdir -p "$module"
+            rsync -a --ignore-existing --exclude=.git "upstream-modules/$module/" "$module/"
+          done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install native build tools
+        run: sdkmanager --channel=3 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;29.0.13113456' 'cmake;3.31.6'
+      - name: Test ranking and compile the optimized Core build
+        run: |
+          python3 checks/home_sql.py
+          ./gradlew :app:assembleCoreRelease -PcompactLocal=true -PreleaseAppSuffix=.compact --no-configuration-cache --max-workers=2
+          apk=$(find app/build/outputs/apk/core/release -name '*.apk' -print -quit)
+          test -n "$apk"
+          python3 checks/compact_apk.py "$apk"
+          cp "$apk" Radify-0.14.0-Compact.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Radify-Compact
+          path: Radify-0.14.0-Compact.apk
+          if-no-files-found: error

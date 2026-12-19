@@ -1,0 +1,8 @@
+<resources>
+    <string name="radify_palette">Colour theme</string>
+    <string name="radify_palette_help">Choose a palette for dark mode. Choose System for Android colours or album artwork. Pure black keeps the accent colours.</string>
+    <string name="radify_setup">Welcome setup</string>
+    <string name="radify_history">Listening history</string>
+    <string name="radify_sources">Sources</string>
+    <string name="radify_sources_summary">Manage streaming add-ons, lossless FLAC and playback order</string>
+</resources>

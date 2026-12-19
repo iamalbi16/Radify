@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-path
+        name="external_files"
+        path="." />
+    <cache-path
+        name="cache"
+        path="." />
+    <external-cache-path
+        name="external_cache"
+        path="." />
+    <!-- The lyrics videos, which aren't in the cache (LyricsVideo). No other of the app's own files is shared. -->
+    <files-path
+        name="lyrics_videos"
+        path="lyrics-videos/" />
+</paths>
