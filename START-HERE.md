@@ -1,8 +1,8 @@
-# Radify 0.14.0 Compact | First official build
+# Radify 0.14.1 Compact | GitHub updates
 
 Radify 0.14.0 Compact is the first official release. Earlier development builds were used for internal testing only.
 
-[Download the Android APK](https://github.com/iamalbi16/Radify/releases/download/v0.14.0/Radify-0.14.0-Compact.apk) or build from source using the instructions below. Radify is based on InterTune Core and OuterTune.
+[Download the Android APK](https://github.com/iamalbi16/Radify/releases/download/v0.14.1/Radify-0.14.1-Compact.apk) or build from source using the instructions below. Radify is based on InterTune Core and OuterTune.
 
 ## Playback and library features
 
@@ -38,13 +38,19 @@ Crossfade tests use synthetic audio at all twelve lengths and cover automatic fa
 
 - The three Material 3 welcome screens offer backup restore, playlist import, optional YouTube Music sign-in, a pure black switch and a listening history switch. Choose Skip setup to go straight to the app. Existing users can open Settings → About Radify → Welcome setup.
 - Settings includes 12 compact rows. Check for updates sits above About Radify, where you can find the open-source credits.
-- For future releases, open **Settings → Check for updates** and enter **iamalbi16/Radify**. You can also verify a local APK before installing it manually.
+- **Settings → Check for updates** uses the public iamalbi16/Radify repository by default. Manual checks only. Custom sources remain available under Change source.
+
+## Publishing future updates
+
+Increase both Android versionCode and the three-part versionName. Sign the Compact release with the same private key as the first release. Keep the application ID dev.radify.android.compact. Verify the APK and its signing certificate before publishing. A fresh CI signing key cannot update existing installations.
+
+Create a stable GitHub release tagged vX.Y.Z, attach Radify-X.Y.Z-Compact.apk, and mark it latest. GitHub must report a complete upload, a size up to 512 MiB and a SHA-256 digest. The app verifies the digest, version name, package, signing certificate and increasing version code before opening the Android installer. Drafts and prereleases are excluded.
 
 ## Build on Windows
 
 1. Clone with `git clone --recurse-submodules https://github.com/iamalbi16/Radify.git` into a short path and open the Radify directory.
 2. Run **Build-APK.cmd** on a 64-bit Windows PC with internet access and PowerShell 7. The first run needs several GB of free disk space. Review Android SDK licence prompts in the window. The helper downloads missing tools and checks the downloaded archives. It uses a working Git and JDK 21 when available.
-3. After a successful build, find **Radify-0.14.0-Compact.apk** beside the launcher. The helper checks the signature and package name before copying the APK there. It does not connect to or install anything on a phone.
+3. After a successful build, find **Radify-0.14.1-Compact.apk** beside the launcher. The helper checks the signature and package name before copying the APK there. It does not connect to or install anything on a phone.
 
 If Windows restricts scripts, use a permitted PowerShell 7 session or the manual build below. Keep your local Android debug keystore if you want to install future updates over the same custom build. The release variant uses R8, resource shrinking and the existing baseline profile. Local builds use your Android debug certificate and may have a different signature from the official APK.
 
@@ -60,7 +66,7 @@ sdkmanager --channel=3 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;
 chmod +x gradlew
 python3 checks/home_sql.py
 ./gradlew :app:assembleCoreRelease -PcompactLocal=true -PreleaseAppSuffix=.compact --no-configuration-cache --max-workers=3
-python3 checks/compact_apk.py app/build/outputs/apk/core/release/Radify-0.14.0-core-release-111.apk
+python3 checks/compact_apk.py app/build/outputs/apk/core/release/Radify-0.14.1-core-release-112.apk
 ```
 
 To enable optional manual builds, copy `build-support/compact.yml.example` to `.github/workflows/compact.yml` in your own fork. A fresh hosted runner generates a new test certificate. For updates over an existing personal installation, use the same local signing key.
@@ -97,21 +103,21 @@ done
 
 ## Install and data
 
-On Android 7.0 or later, download **Radify-0.14.0-Compact.apk**, open the file and tap **Install**. Open Radify to set up your library.
+On Android 7.0 or later, download **Radify-0.14.1-Compact.apk**, open the file and tap **Install**. Open Radify to set up your library.
 
-The Android package is `dev.radify.android.compact`. Its internal version code is 111. Some publisher integrations require separate credentials.
+The Android package is `dev.radify.android.compact`. Its internal version code is 112. Some publisher integrations require separate credentials.
 
 ## Verification status
 
-The Windows build produced **Radify-0.14.0-Compact.apk** on December 19, 2026. The APK is delivered separately.
+The Windows build produced **Radify-0.14.1-Compact.apk** on December 20, 2026. The APK is delivered separately.
 
 | Check | Result |
 | --- | --- |
-| Release identity | Radify 0.14.0 (111), `dev.radify.android.compact`, Core release, minimum API 24, target API 36 |
+| Release identity | Radify 0.14.1 (112), `dev.radify.android.compact`, Core release, minimum API 24, target API 36 |
 | Packaging | Android signature verified, ZIP integrity checked, 16 KB zip alignment verified |
 | Native support | TagLib for arm64-v8a, armeabi-v7a, x86 and x86_64 |
 | Performance profiles | Both the dexopt and embedded ART baseline profiles are packaged |
-| SHA-256 of this APK | `2ef671e14def168b331a216f72c7360ac7be0e1668bb93e1bc2be65d81745218` |
+| SHA-256 of this APK | `165e84b8778bbdfcc314242f38e6601c548bfd611f1bab0a5f782497fd35180c` |
 
 The first official APK uses the project’s local Android debug signing certificate. The private signing key is excluded from the repository. Independent builds normally use a different signature.
 
@@ -119,11 +125,11 @@ The source checks used a generated three-second 24-bit 44.1 kHz FLAC tone. check
 
 To repeat the JVM checks, compile the two Java check files with JDK 21, a directory of compiled Core release classes, the release dependencies (including Media3, OkHttp, Okio, AndroidX and Kotlin), org.json:json:20250517 and Android stubs. Compile checks/jvm-stubs/android/net/Uri.java into a temporary test directory only. Put it and the JSON library before android.jar on the host test classpath. Run each check with java -ea and pass checks/source-fixture.flac as the only argument. The stub never enters the APK.
 
-The Home SQL checks passed on the Room v27 schema. The JVM smoke test in checks/RadifyCheck.java passed against the compiled Core release Kotlin classes. It exercised new and existing preferences, preservation of sample account and history settings, palette values, six pure black and charcoal Material 3 colour schemes, subsequent theme changes, and repository and release tag parsing. Run it with JDK 21, assertions enabled (-ea), the compiled release classes, Android stubs, Kotlin standard library and AndroidX DataStore on the classpath. checks/UpdateCheck.java passed seven simulated GitHub responses, including HTTP 404, an unsupported tag and a missing APK. Run it separately with the compiled BuildConfig class and org.json:json:20250517 before the Android stubs on the classpath.
+The Home SQL checks passed on the Room v27 schema. The JVM smoke test in checks/RadifyCheck.java passed against the compiled Core release Kotlin classes. It exercised new and existing preferences, preservation of sample account and history settings, palette values, six pure black and charcoal Material 3 colour schemes, subsequent theme changes, and repository and release tag parsing. Run it with JDK 21, assertions enabled (-ea), the compiled release classes, Android stubs, Kotlin standard library and AndroidX DataStore on the classpath. checks/UpdateCheck.java covers fourteen simulated GitHub responses, including HTTP 404, an unsupported tag and a missing APK. Run it separately with the compiled BuildConfig class and org.json:json:20250517 before the Android stubs on the classpath.
 
 The full upstream suite was not run. Check cache refresh after restarting on Android.
 
-No Android phone or emulator was used. Live GitHub release checks, Android's package picker, playback, sign-in, backup restore and visual layout still need device testing. New setup and updater copy is in English. Some existing translations can still use the upstream name.
+No Android phone or emulator was used. Android's package picker, playback, sign-in, backup restore and visual layout still need device testing. New setup and updater copy is in English. Some existing translations can still use the upstream name.
 
 ## Android acceptance checks still required
 

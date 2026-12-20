@@ -55,8 +55,8 @@ android {
         applicationId = "dev.radify.android"
         minSdk = 24
         targetSdk = 36
-        versionCode = 111
-        versionName = "0.14.0"
+        versionCode = 112
+        versionName = "0.14.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Obfuscated, not encrypted, and the difference matters. Anything the app can read, so

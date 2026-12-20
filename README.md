@@ -5,20 +5,26 @@
 
 **An Android music player for local collections, streaming and offline listening.**
 
-[Download v0.14.0](https://github.com/iamalbi16/Radify/releases/download/v0.14.0/Radify-0.14.0-Compact.apk) · [Release notes](https://github.com/iamalbi16/Radify/releases/tag/v0.14.0) · [Build guide](START-HERE.md) · [License](LICENSE)
+[Download v0.14.1](https://github.com/iamalbi16/Radify/releases/download/v0.14.1/Radify-0.14.1-Compact.apk) · [Release notes](https://github.com/iamalbi16/Radify/releases/tag/v0.14.1) · [Build guide](START-HERE.md) · [License](LICENSE)
 
 Android 7.0+ · Kotlin · Jetpack Compose · Media3 · GPL-3.0
 </div>
 
-## First official release
+## Radify 0.14.1
 
-**Radify 0.14.0 Compact is the first official build of Radify.** Listen to your local library, stream music and save supported tracks for offline listening. The Volt theme pairs a pure black background with lime controls and a violet mini-player.
+**Radify 0.14.1 connects directly to this repository for updates.** Listen to your local library, stream music and save supported tracks for offline listening. The Volt theme pairs a pure black background with lime controls and a violet mini-player.
 
 ### Install Radify
 
-1. Download [Radify-0.14.0-Compact.apk](https://github.com/iamalbi16/Radify/releases/download/v0.14.0/Radify-0.14.0-Compact.apk) on a device running Android 7.0 or later.
+1. Download [Radify-0.14.1-Compact.apk](https://github.com/iamalbi16/Radify/releases/download/v0.14.1/Radify-0.14.1-Compact.apk) on a device running Android 7.0 or later.
 2. Open the APK and tap **Install**.
 3. Launch Radify and follow the welcome screens to choose your theme and set up your library.
+
+## Get updates in Radify
+
+If you have [0.14.0, the first official build](https://github.com/iamalbi16/Radify/releases/tag/v0.14.0), install 0.14.1 from the link above once. Keep the existing app installed.
+
+On 0.14.1 and later, open **Settings → Check for updates** and tap **Check for updates**. Radify checks the latest stable release from **iamalbi16/Radify** by default. No GitHub account is needed. If a newer version is available, tap **Download update**. Keep this screen open while downloading. After verification, tap **Install update** and confirm in Android. If Android asks for permission, allow installation from Radify, return and tap **Install update** again.
 
 ## Explore Radify
 
@@ -55,7 +61,7 @@ These Volt design previews use sample data. Tap a section to open the full image
 | Sleep timer | Stop after a duration or at the end of a song, album or queue, with optional fade-out. |
 | Offline | Download supported tracks, monitor progress, manage cache and storage, and delete downloads. |
 | Appearance | Material 3, compact navigation, pure black and charcoal backgrounds, Volt, Fig, Moss, Plum, Dusk, Ember and System colours. |
-| Future releases | Use **Settings → Check for updates** to check a local APK. For future releases, enter **iamalbi16/Radify** as the GitHub repository. Installation is manual. |
+| Updates | Check official GitHub releases, download a verified APK or check a local file. **Change source** lets you restore the official source or select a custom repository. |
 
 ## Sources and privacy
 

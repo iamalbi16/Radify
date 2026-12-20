@@ -69,7 +69,7 @@ Confirm-Hash "$project\gradle\wrapper\gradle-wrapper.jar" '76805E32C009C0CF0DD5D
 $javaHome = Find-LocalJava
 $missing = @($modules | Where-Object { !(Test-Module $_) })
 Write-Host "Source revision $commit. Modules needed: $(if ($missing.Count) { $missing -join ', ' } else { 'none' })"
-Write-Host "Build target dev.radify.android.compact, version 0.14.0, Core release."
+Write-Host "Build target dev.radify.android.compact, version 0.14.1, Core release."
 if ($CheckOnly) {
     Write-Host "JDK 21 detected: $([bool]$javaHome)"
     Write-Host "Required Android components: $($packages -join ', ')"
@@ -156,13 +156,13 @@ if (!$apk) { throw 'Gradle did not produce a Core APK.' }
 Confirm-Exit 'Signature verification'
 $info = & "$sdk\build-tools\36.0.0\aapt.exe" dump badging $apk.FullName
 Confirm-Exit 'Read APK identity'
-if ($info[0] -notmatch "^package: name='dev\.radify\.android\.compact' versionCode='111' versionName='0\.14\.0'") {
+if ($info[0] -notmatch "^package: name='dev\.radify\.android\.compact' versionCode='112' versionName='0\.14\.1'") {
     throw 'Unexpected Compact package or version.'
 }
 if ($info -notcontains "application-label:'Radify'" -or ($info -match '^application-debuggable')) {
     throw 'Expected a Radify release build.'
 }
-$out = Join-Path $project 'Radify-0.14.0-Compact.apk'
+$out = Join-Path $project 'Radify-0.14.1-Compact.apk'
 Copy-Item -LiteralPath $apk.FullName -Destination $out
 Write-Host "Verified APK: $out"
 Get-FileHash -LiteralPath $out -Algorithm SHA256 | Format-List
