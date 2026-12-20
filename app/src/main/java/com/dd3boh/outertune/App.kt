@@ -24,7 +24,6 @@ import com.dd3boh.outertune.models.AiFilter
 import com.dd3boh.outertune.models.AiFilterMode
 import androidx.glance.appwidget.updateAll
 import com.dd3boh.outertune.widget.MusicWidget
-import com.dd3boh.outertune.widget.RecognitionWidgetReceiver
 import com.dd3boh.outertune.widget.WidgetEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -205,7 +204,6 @@ class App : Application(), SingletonImageLoader.Factory {
         GlobalScope.launch(Dispatchers.IO) {
             AppLanguage.changes.collect {
                 runCatching { MusicWidget().updateAll(this@App) }
-                runCatching { RecognitionWidgetReceiver.redraw(this@App) }
                 ChannelNames.follow(this@App)
             }
         }
@@ -214,7 +212,6 @@ class App : Application(), SingletonImageLoader.Factory {
         // The year's Recap now out: told once, by a look planned here and never made at the start
         // itself, when a pop-up opening with the app may be about to tell (RecapAlert).
         GlobalScope.launch(Dispatchers.IO) { runCatching { RecapAlert.plan(this@App) } }
-        GlobalScope.launch(Dispatchers.IO) { runCatching { RecognitionWidgetReceiver.redraw(this@App) } }
 
         // The proxy every client takes once, here: the settings page offers a restart while the one
         // set there differs (#68). See ProxyAtStart.

@@ -104,7 +104,6 @@ import com.dd3boh.outertune.playback.queues.ListQueue
 import com.dd3boh.outertune.ui.component.ActionChip
 import com.dd3boh.outertune.ui.component.ChipsRow
 import com.dd3boh.outertune.ui.component.FloatingFooter
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.ScrollToTopManager
 import com.dd3boh.outertune.ui.component.SelectHeader
 import com.dd3boh.outertune.ui.component.SortHeader
@@ -619,9 +618,6 @@ fun FolderScreen(
                 )
             }
         }
-        LazyColumnScrollbar(
-            state = lazyListState,
-        )
 
         if (!isRoot) {
             FloatingTopBar(

@@ -156,7 +156,6 @@ val SETTINGS_INDEX: List<SettingEntry> = listOf(
 
     // Widgets: the two to add. A card's rows are one widget's own, there once for each (SettingsIndexTest leaves them out).
     SettingEntry(Tour.ROUTE_WIDGETS, R.string.widget_label, there = Unreleased.WIDGETS_PAGE),
-    SettingEntry(Tour.ROUTE_WIDGETS, R.string.recognise, there = Unreleased.WIDGETS_PAGE),
 
     // Player and audio
     SettingEntry(Tour.ROUTE_PLAYER, R.string.auto_load_more),
@@ -204,12 +203,6 @@ val SETTINGS_INDEX: List<SettingEntry> = listOf(
     SettingEntry("settings/player/equalizer", R.string.equalizer_headphones, words = listOf(R.string.search_words_autoeq)),
 
     // Song recognition
-    SettingEntry(Tour.ROUTE_RECOGNITION, R.string.recognise_keep_listening, words = listOf(R.string.search_words_recognition)),
-    SettingEntry(Tour.ROUTE_RECOGNITION, R.string.recognise_pause_title, R.string.recognise_pause_desc),
-    SettingEntry(Tour.ROUTE_RECOGNITION, R.string.recognise_auto_add, R.string.recognise_auto_add_desc),
-    SettingEntry(Tour.ROUTE_RECOGNITION, R.string.recognise_keep_awake),
-    SettingEntry(Tour.ROUTE_RECOGNITION, R.string.recognise_listen_seconds),
-    SettingEntry(Tour.ROUTE_RECOGNITION, R.string.recognise_clear_history),
 
     // Lyrics
     SettingEntry(Tour.ROUTE_LYRICS, R.string.lyrics_sources, words = listOf(R.string.search_words_lyrics_sources), there = Unreleased.LYRICS_SOURCES),
@@ -624,6 +617,6 @@ internal class SettingsSearchIndex(
     companion object {
         /** In the app's language now, under [appName] where a title names the app. */
         fun of(text: (Int) -> String, engine: Boolean = Unreleased.ENGINE, appName: String = "Radify") =
-            SettingsSearchIndex(SETTINGS_INDEX, settingsGroups(engine).flatten(), text, appName)
+            SettingsSearchIndex(SETTINGS_INDEX.filterNot { it.route == Tour.ROUTE_ACCOUNT }, settingsGroups(engine).flatten(), text, appName)
     }
 }

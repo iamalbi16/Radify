@@ -57,8 +57,6 @@ import com.dd3boh.outertune.models.toMediaMetadata
 import com.dd3boh.outertune.playback.queues.ListQueue
 import com.dd3boh.outertune.ui.component.FloatingFooter
 import com.dd3boh.outertune.ui.component.FloatingTopBar
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
-import com.dd3boh.outertune.ui.component.LazyVerticalGridScrollbar
 import com.dd3boh.outertune.ui.component.LoadFailed
 import com.dd3boh.outertune.ui.component.SelectHeader
 import com.dd3boh.outertune.ui.component.SwipeToQueueBox
@@ -260,9 +258,6 @@ fun ArtistItemsScreen(
                 }
             }
         }
-        LazyColumnScrollbar(
-            state = lazyListState,
-        )
     } else {
         LazyVerticalGrid(
             state = lazyGridState,
@@ -344,9 +339,6 @@ fun ArtistItemsScreen(
                 }
             }
         }
-        LazyVerticalGridScrollbar(
-            state = lazyGridState,
-        )
     }
 
     FloatingTopBar(title = title, titleIsName = true, navController = navController)

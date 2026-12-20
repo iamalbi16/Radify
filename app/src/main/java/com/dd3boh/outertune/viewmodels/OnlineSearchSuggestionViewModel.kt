@@ -20,6 +20,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
+import com.zionhuang.innertube.models.SongItem
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,6 +33,8 @@ class OnlineSearchSuggestionViewModel @Inject constructor(
     database: MusicDatabase,
 ) : ViewModel() {
     val query = MutableStateFlow("")
+    private val retries = MutableStateFlow(0)
+    fun retry() { retries.value++ }
     private val _viewState = MutableStateFlow(SearchSuggestionViewState())
     val viewState = _viewState.asStateFlow()
 
@@ -39,28 +44,34 @@ class OnlineSearchSuggestionViewModel @Inject constructor(
         val contentLocale = context.dataStore.data
             .map { it[ContentLanguageKey].orEmpty() to it[ContentCountryKey].orEmpty() }
             .distinctUntilChanged()
+        // Cache only within this search session. Reapply filters even for repeated queries.
+        val recent = android.util.LruCache<String, List<SongItem>>(10)
         viewModelScope.launch {
-            combine(query, contentLocale) { query, _ -> query }.flatMapLatest { query ->
+            combine(query, contentLocale, retries) { query, locale, attempt ->
+                Triple(query, locale, attempt)
+            }.flatMapLatest { (query, locale, attempt) ->
                 if (query.isEmpty()) {
+                    recent.evictAll()
                     database.searchHistory().map { history ->
                         SearchSuggestionViewState(
                             history = history
                         )
                     }
                 } else {
-                    val result = YouTube.searchSuggestions(query).getOrNull()
-                    database.searchHistory(query)
-                        .map { it.take(3) }
-                        .map { history ->
-                            SearchSuggestionViewState(
-                                history = history,
-                                suggestions = result?.queries?.filter { query ->
-                                    history.none { it.query == query }
-                                }.orEmpty(),
-                                // Nothing of a blocked artist, the artist included (ArtistBlock).
-                                items = ContentFilter.current.blocked.apply(result?.recommendedItems.orEmpty().distinctBy { it.id })
-                            )
+                    flow {
+                        emit(SearchSuggestionViewState(input = query, loading = true))
+                        val key = "$locale/$attempt/$query"
+                        recent.get(key)?.let {
+                            emit(SearchSuggestionViewState(input = query, items = ContentFilter.current.apply(it)))
+                            return@flow
                         }
+                        delay(if (query.length == 1) 180L else 110L)
+                        val result = YouTube.search(query, YouTube.SearchFilter.FILTER_SONG)
+                        val songs = result.getOrNull()?.items.orEmpty().filterIsInstance<SongItem>().distinctBy { it.id }
+                        if (songs.isNotEmpty()) recent.put(key, songs)
+                        emit(SearchSuggestionViewState(input = query, failed = result.isFailure,
+                            items = ContentFilter.current.apply(songs)))
+                    }
                 }
             }.collect {
                 _viewState.value = it
@@ -71,6 +82,8 @@ class OnlineSearchSuggestionViewModel @Inject constructor(
 
 data class SearchSuggestionViewState(
     val history: List<SearchHistory> = emptyList(),
-    val suggestions: List<String> = emptyList(),
+    val input: String = "",
+    val loading: Boolean = false,
+    val failed: Boolean = false,
     val items: List<YTItem> = emptyList(),
 )

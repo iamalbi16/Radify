@@ -103,7 +103,6 @@ import com.dd3boh.outertune.ui.component.AutoResizeText
 import com.dd3boh.outertune.ui.component.FloatingFooter
 import com.dd3boh.outertune.ui.component.FloatingTopBar
 import com.dd3boh.outertune.ui.component.FontSizeRange
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.FailedNote
 import com.dd3boh.outertune.ui.component.KeptAlbumNote
 import com.dd3boh.outertune.ui.component.RetryWhenSignInChanges
@@ -656,9 +655,6 @@ fun AlbumScreen(
             content = listContent,
         )
     }
-    LazyColumnScrollbar(
-        state = state,
-    )
 
     FloatingTopBar(title = null, navController = navController)
 

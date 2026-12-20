@@ -66,6 +66,15 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -133,12 +142,12 @@ import com.dd3boh.outertune.ui.component.WhyStoppedNoteIfAny
 import com.dd3boh.outertune.ui.component.ThrottleBanner
 import com.dd3boh.outertune.ui.component.PollDialog
 import com.dd3boh.outertune.ui.component.ExplainButton
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.NavigationTitle
 import com.dd3boh.outertune.ui.component.ScrollToTopManager
 import com.dd3boh.outertune.ui.component.items.AlbumGridItem
 import com.dd3boh.outertune.ui.component.items.ArtistGridItem
 import com.dd3boh.outertune.ui.component.items.SongGridItem
+import com.dd3boh.outertune.ui.component.items.ItemThumbnail
 import com.dd3boh.outertune.ui.component.items.SongListItem
 import com.dd3boh.outertune.ui.component.items.YouTubeGridItem
 import com.dd3boh.outertune.ui.component.items.YouTubeListItem
@@ -309,7 +318,7 @@ fun HomeScreen(
 
 
     val quickPicksLazyGridState = rememberLazyGridState()
-    val mostPlayedLazyGridState = rememberLazyGridState()
+    var showAllRanked by rememberSaveable { mutableStateOf(false) }
     val forgottenFavoritesLazyGridState = rememberLazyGridState()
 
     val storedQuickPicksSource by rememberEnumPreference(
@@ -691,14 +700,6 @@ fun HomeScreen(
                 }
             )
         }
-        val mostPlayedSnapLayoutInfoProvider = remember(mostPlayedLazyGridState, horizontalLazyGridItemWidthFactor) {
-            SnapLayoutInfoProvider(
-                lazyGridState = mostPlayedLazyGridState,
-                positionInLayout = { layoutSize, itemSize ->
-                    (layoutSize * horizontalLazyGridItemWidthFactor / 2f - itemSize / 2f)
-                }
-            )
-        }
         val forgottenFavoritesSnapLayoutInfoProvider = remember(forgottenFavoritesLazyGridState, horizontalLazyGridItemWidthFactor) {
             SnapLayoutInfoProvider(
                 lazyGridState = forgottenFavoritesLazyGridState,
@@ -712,7 +713,7 @@ fun HomeScreen(
         // the other width and left it halfway through a column (snapping only acts after a fling).
         // Back to a whole column, the same first one the person was looking at, whenever the width changes.
         LaunchedEffect(horizontalLazyGridItemWidth) {
-            listOf(quickPicksLazyGridState, mostPlayedLazyGridState, forgottenFavoritesLazyGridState).forEach { state ->
+            listOf(quickPicksLazyGridState, forgottenFavoritesLazyGridState).forEach { state ->
                 state.scrollToItem(state.firstVisibleItemIndex)
             }
         }
@@ -810,60 +811,53 @@ fun HomeScreen(
                 }
             }
 
-            item(key = "most_played_title", contentType = HOME_TITLE) {
-                NavigationTitle(
-                    title = stringResource(R.string.home_most_played),
-                    modifier = Modifier.animateItem()
-                )
-            }
-
             val rankedSongs = mostPlayed.orEmpty()
+            item(key = "most_played_title", contentType = HOME_TITLE) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.home_most_played), Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface)
+                    if (rankedSongs.size > 6) {
+                        Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable { showAllRanked = !showAllRanked }
+                            .padding(vertical = 14.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(if (showAllRanked) R.string.radify_show_less else R.string.radify_see_all),
+                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (!showAllRanked) Icon(Icons.AutoMirrored.Rounded.ArrowForward, null,
+                                Modifier.padding(start = 4.dp).size(17.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
             if (rankedSongs.isNotEmpty()) {
-                item(key = "most_played_grid", contentType = HOME_SONG_GRID) {
-                    val queueTitle = stringResource(R.string.home_most_played)
-                    // take min in case list size is less than 4
-                    val rows = min(4, rankedSongs.size)
-                    LazyHorizontalGrid(
-                        state = mostPlayedLazyGridState,
-                        rows = GridCells.Fixed(rows),
-                        flingBehavior = rememberSnapFlingBehavior(mostPlayedSnapLayoutInfoProvider),
-                        contentPadding = WindowInsets.systemBars
-                            .only(WindowInsetsSides.Horizontal)
-                            .asPaddingValues(),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(ListItemHeight * rows)
-                            .animateItem()
-                    ) {
-                        itemsIndexed(
-                            items = rankedSongs,
-                            key = { _, song -> song.id }
-                        ) { index, originalSong ->
-                            SongListItem(
-                                song = originalSong,
-                                navController = navController,
-
-                                isActive = originalSong.id == mediaMetadata?.id,
-                                isPlaying = isPlaying && originalSong.id == mediaMetadata?.id,
-                                inSelectMode = null,
-                                isSelected = false,
-                                onSelectedChange = {},
-                                swipeEnabled = false,
-
-                                thumbnailSize = listThumbnailSize,
-                                onPlay = {
-                                    playerConnection.playQueue(
-                                        ListQueue(
-                                            title = queueTitle,
-                                            items = rankedSongs.map { it.toMediaMetadata() },
-                                            startIndex = index,
-                                            songPicked = true,
-                                        ),
-                                        origin = PlayOrigin.HOME_ROW,
-                                    )
-                                },
-                                modifier = Modifier.width(horizontalLazyGridItemWidth)
-                            )
+                val count = if (showAllRanked) rankedSongs.size else min(6, rankedSongs.size)
+                items(count = (count + 1) / 2, key = { "most_played_grid_$it" }, contentType = { HOME_SONG_GRID }) { row ->
+                    val title = stringResource(R.string.home_most_played)
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        repeat(2) { column ->
+                            val index = row * 2 + column
+                            if (index >= count) {
+                                Spacer(Modifier.weight(1f))
+                            } else {
+                                val song = rankedSongs[index]
+                                val active = song.id == mediaMetadata?.id
+                                RankedSongCard(song, active && isPlaying, Modifier.weight(1f),
+                                    onPlay = {
+                                        if (active) playerConnection.togglePlayPause()
+                                        else playerConnection.playQueue(
+                                            ListQueue(title = title, items = rankedSongs.map { it.toMediaMetadata() },
+                                                startIndex = index, songPicked = true),
+                                            origin = PlayOrigin.HOME_ROW,
+                                        )
+                                    },
+                                    onMenu = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        menuState.show {
+                                            SongMenu(originalSong = song, navController = navController, onDismiss = menuState::dismiss)
+                                        }
+                                    })
+                            }
                         }
                     }
                 }
@@ -1396,9 +1390,6 @@ fun HomeScreen(
                 }
             }
         }
-        LazyColumnScrollbar(
-            state = lazylistState,
-        )
 
         // Below the search bar, not behind it.
     }
@@ -1615,4 +1606,33 @@ private fun ytKind(item: YTItem): String = when (item) {
     is AlbumItem -> "album"
     is ArtistItem -> "artist"
     is PlaylistItem -> "playlist"
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun RankedSongCard(song: Song, playing: Boolean, modifier: Modifier, onPlay: () -> Unit, onMenu: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(modifier.clip(RoundedCornerShape(12.dp))
+        .background(if (playing) colors.secondaryContainer else colors.surfaceContainer)
+        .combinedClickable(onClick = onPlay, onLongClick = onMenu).padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        ItemThumbnail(thumbnailUrl = song.thumbnailUrl, isActive = false, isPlaying = false,
+            shape = RoundedCornerShape(7.dp), contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.size(40.dp))
+        val ink = if (playing) colors.onSecondaryContainer else colors.onSurface
+        Column(Modifier.weight(1f)) {
+            Text(song.title, color = ink, fontSize = 13.sp, lineHeight = 17.sp,
+                fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (song.song.liked) Icon(Icons.Rounded.Favorite, null, Modifier.size(12.dp), tint = colors.primary)
+                val seconds = song.song.duration
+                val artists = song.artists.joinToString(", ") { it.name }
+                val duration = if (seconds > 0) "%d:%02d".format(seconds / 60, seconds % 60) else ""
+                Text(listOf(artists, duration).filter { it.isNotBlank() }.joinToString(" • "),
+                    color = ink.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 15.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, Modifier.size(17.dp), tint = ink)
+    }
 }

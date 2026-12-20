@@ -180,7 +180,6 @@ import com.dd3boh.outertune.playback.AdaptiveNote
 import com.dd3boh.outertune.playback.AdaptiveQueue
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Radio
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.FailedNote
 import com.dd3boh.outertune.ui.component.openProxySetting
 import com.dd3boh.outertune.playback.QueueStart
@@ -1287,9 +1286,6 @@ fun BoxScope.QueueContent(
                 }
             }
         }
-        LazyColumnScrollbar(
-            state = lazyQueuesListState,
-        )
     }
 
     val songHeader: @Composable ColumnScope.(Modifier) -> Unit = { modifier ->
@@ -1799,9 +1795,6 @@ fun BoxScope.QueueContent(
             )
         }
         } // the list and the song held over it
-        LazyColumnScrollbar(
-            state = lazySongsListState,
-        )
     }
 
     val searchBar: @Composable ColumnScope.() -> Unit = {

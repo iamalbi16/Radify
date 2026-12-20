@@ -49,6 +49,7 @@ fun AccountSyncSettings(
         columnModifier = Modifier
             .padding(horizontal = 16.dp)
     ) {
+        com.dd3boh.outertune.ui.screens.search.ProfileIdentity()
         androidx.compose.material3.ElevatedCard {
             AccountDestination(navController)
         }
@@ -118,6 +119,6 @@ fun AccountSyncSettings(
         }
     }
 
-    FloatingTopBar(title = stringResource(R.string.grp_account_sync), navController = navController)
+    FloatingTopBar(title = stringResource(R.string.view_profile), navController = navController)
 }
 

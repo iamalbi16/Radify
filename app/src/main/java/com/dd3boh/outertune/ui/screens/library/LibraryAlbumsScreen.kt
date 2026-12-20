@@ -69,8 +69,6 @@ import com.dd3boh.outertune.constants.LibraryViewTypeKey
 import com.dd3boh.outertune.constants.LocalLibraryEnableKey
 import com.dd3boh.outertune.ui.component.ChipsRow
 import com.dd3boh.outertune.ui.component.EmptyPlaceholder
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
-import com.dd3boh.outertune.ui.component.LazyVerticalGridScrollbar
 import com.dd3boh.outertune.ui.component.LibraryAlbumGridItem
 import com.dd3boh.outertune.ui.component.LibraryAlbumListItem
 import com.dd3boh.outertune.ui.component.OrderMoves
@@ -398,9 +396,6 @@ fun LibraryAlbumsScreen(
                     }
 
                 }
-                LazyColumnScrollbar(
-                    state = lazyListState,
-                )
             }
 
             LibraryViewType.GRID -> {
@@ -472,9 +467,6 @@ fun LibraryAlbumsScreen(
                         }
                     }
                 }
-                LazyVerticalGridScrollbar(
-                    state = lazyGridState,
-                )
             }
         }
 

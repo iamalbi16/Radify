@@ -9,6 +9,8 @@
 
 package com.dd3boh.outertune.ui.screens
 
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Folder
@@ -36,6 +38,7 @@ sealed class Screens(
     val route: String,
 ) {
     data object Home : Screens(R.string.home, Icons.Rounded.Home, "home")
+    data object Search : Screens(R.string.search, Icons.Rounded.Search, "search_overlay")
     data object Songs : Screens(R.string.songs, Icons.Rounded.MusicNote, "songs")
     data object Folders : Screens(R.string.folders, Icons.Rounded.Folder, "folders")
     data object Artists : Screens(R.string.artists, Icons.Rounded.Person, "artists")
@@ -47,6 +50,7 @@ sealed class Screens(
     val compactIcon: ImageVector
         get() = when (this) {
             Home -> Icons.Outlined.Home
+            Search -> Icons.Outlined.Search
             Songs -> Icons.Outlined.MusicNote
             Folders -> Icons.Outlined.Folder
             Artists -> Icons.Outlined.Person
@@ -76,7 +80,7 @@ sealed class Screens(
          * Not/won't implement
          * P: Player
          * Q: Queue
-         * E: Search
+         * Search is a fixed overlay action, independent of the configurable routes.
          */
         val screenPairs = listOf(
             Home to 'H',

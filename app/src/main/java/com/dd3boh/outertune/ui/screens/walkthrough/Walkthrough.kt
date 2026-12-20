@@ -98,14 +98,6 @@ val TOUR_STOPS = listOf(
         sinceVersionCode = V0_11,
     ),
     TourStop(
-        id = "recognise",
-        targetId = Tour.RECOGNISE,
-        route = null,
-        title = R.string.walkthrough_recognition_title,
-        body = R.string.tour_recognise_body,
-        sinceVersionCode = V0_11,
-    ),
-    TourStop(
         id = "library",
         targetId = Tour.NAV_LIBRARY,
         route = null,
@@ -217,7 +209,6 @@ val SETTINGS_CATEGORIES = listOfNotNull(
     Tour.ROUTE_LOOK_AND_FEEL,
     Tour.ROUTE_WIDGETS.takeIf { Unreleased.WIDGETS_PAGE },
     Tour.ROUTE_PLAYER,
-    Tour.ROUTE_RECOGNITION,
     Tour.ROUTE_LYRICS,
     // On the list only where rooms are offered (togetherAvailable), last of its card.
     Tour.ROUTE_TOGETHER,
@@ -291,10 +282,6 @@ val SETTINGS_CLOSER_LOOK = listOf(
     closer("spatial_audio", Tour.SETTING_SPATIAL_AUDIO, Tour.ROUTE_PLAYER, R.string.spatial_audio, R.string.tour_closer_spatial_audio),
     closer("head_tracking", Tour.SETTING_HEAD_TRACKING, Tour.ROUTE_PLAYER, R.string.head_tracking, R.string.tour_closer_head_tracking),
 
-    closer("recognise_keep", Tour.SETTING_RECOGNISE_KEEP_LISTENING, Tour.ROUTE_RECOGNITION, R.string.recognise_keep_listening, R.string.tour_closer_recognise_keep),
-    closer("recognise_pause", Tour.SETTING_RECOGNISE_PAUSE, Tour.ROUTE_RECOGNITION, R.string.recognise_pause_title, R.string.tour_closer_recognise_pause),
-    closer("recognise_auto_add", Tour.SETTING_RECOGNISE_AUTO_ADD, Tour.ROUTE_RECOGNITION, R.string.recognise_auto_add, R.string.tour_closer_recognise_auto_add),
-    closer("recognise_seconds", Tour.SETTING_RECOGNISE_SECONDS, Tour.ROUTE_RECOGNITION, R.string.recognise_listen_seconds, R.string.tour_closer_recognise_seconds),
 
     closer("lyrics_sources", Tour.SETTING_LYRICS_SOURCES, Tour.ROUTE_LYRICS, R.string.enable_lrclib, R.string.tour_closer_lyrics_sources),
     closer("lyrics_prefer_local", Tour.SETTING_LYRICS_PREFER_LOCAL, Tour.ROUTE_LYRICS, R.string.lyrics_prefer_local, R.string.tour_closer_lyrics_prefer_local),
@@ -340,7 +327,6 @@ enum class NewThingAction {
      * asked for in one tap. Before that the home screen button is offered instead, the other way
      * in that came with it.
      */
-    ADD_TILE,
 
     /**
      * No button: the card says where it is, for something no tour leads to. 0.12's casting is one:
@@ -395,7 +381,6 @@ class Install(val quickPicksChips: Boolean = true, val rooms: Boolean = true)
  * bar, also on its tile and home screen button (ic_recognise), so that it is known at a glance
  * (his word, 16 Oct 2026). Nothing else on this page may wear them.
  */
-val RECOGNITION_ICON get() = Icons.Rounded.GraphicEq
 
 /** Newest first: what somebody sees at the top is what they have never seen before. */
 val NEW_THINGS = listOf(
@@ -458,7 +443,6 @@ val NEW_THINGS = listOf(
         body = R.string.new_listenbrainz_body,
         icon = Icons.Rounded.Insights,
         stops = listOf(
-            TourStop("listenbrainz_row", Tour.ROW_ACCOUNT, Tour.ROUTE_SETTINGS, R.string.grp_account_sync, R.string.new_listenbrainz_way, V0_13),
             TourStop("listenbrainz_setting", Tour.SETTING_LISTENBRAINZ, Tour.ROUTE_ACCOUNT, R.string.listenbrainz_connect, R.string.new_listenbrainz_here, V0_13),
         ),
         there = { Unreleased.LISTENBRAINZ },
@@ -608,17 +592,6 @@ val NEW_THINGS = listOf(
             TourStop("album_goes_on_setting", Tour.SETTING_AUTO_LOAD_MORE, Tour.ROUTE_PLAYER, R.string.auto_load_more, R.string.new_album_goes_on_here, V0_13),
         ),
         there = { Unreleased.ENDLESS_QUEUE },
-        listed = false,
-    ),
-    NewThing(
-        id = "recognise_offline",
-        release = "0.13",
-        sinceVersionCode = V0_13,
-        title = R.string.new_recognise_offline_title,
-        body = R.string.new_recognise_offline_body,
-        icon = RECOGNITION_ICON,
-        action = NewThingAction.NONE,
-        there = { Unreleased.RECOGNISE_OFFLINE },
         listed = false,
     ),
     NewThing(
@@ -893,15 +866,6 @@ val NEW_THINGS = listOf(
         ),
     ),
     NewThing(
-        id = "recognition_tile",
-        release = "0.11.6",
-        sinceVersionCode = V0_11_6,
-        title = R.string.new_recognition_tile_title,
-        body = R.string.new_recognition_tile_body,
-        icon = RECOGNITION_ICON,
-        action = NewThingAction.ADD_TILE,
-    ),
-    NewThing(
         id = "library_import",
         release = "0.11.5",
         sinceVersionCode = V0_11_5,
@@ -946,15 +910,6 @@ val NEW_THINGS = listOf(
         icon = Icons.Rounded.Recommend,
         stops = TOUR_STOPS.filter { it.id == "quick_picks" },
         there = { it.quickPicksChips },
-    ),
-    NewThing(
-        id = "recognise",
-        release = "0.11",
-        sinceVersionCode = V0_11,
-        title = R.string.walkthrough_recognition_title,
-        body = R.string.new_recognise_body,
-        icon = RECOGNITION_ICON,
-        stops = TOUR_STOPS.filter { it.id == "recognise" },
     ),
     NewThing(
         id = "widget",

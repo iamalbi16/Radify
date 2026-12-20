@@ -788,7 +788,7 @@ object Unreleased {
      * checks that read it, in RecognitionEngine.keepForLater, RecogniseLaterWorker and
      * RecognitionHistoryScreen.
      */
-    val RECOGNISE_OFFLINE = true
+    val RECOGNISE_OFFLINE = false
 
     /**
      * Liked songs kept in sync with their downloads (issue #64, on the 0.13 roadmap): under "Liked

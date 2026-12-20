@@ -53,7 +53,6 @@ import com.dd3boh.outertune.playback.queues.ListQueue
 import com.dd3boh.outertune.playback.queues.YouTubeQueue
 import com.dd3boh.outertune.ui.component.ChipsRow
 import com.dd3boh.outertune.ui.component.EmptyPlaceholder
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.RegionNoteIfClosed
 import com.dd3boh.outertune.utils.YouTubeRegion
 import com.dd3boh.outertune.ui.component.NavigationTitle
@@ -334,9 +333,6 @@ fun OnlineSearchResult(
             }
         }
     }
-    LazyColumnScrollbar(
-        state = lazyListState,
-    )
 
     Box(
         modifier = Modifier.fillMaxSize()

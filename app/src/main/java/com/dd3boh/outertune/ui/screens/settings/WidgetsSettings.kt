@@ -129,13 +129,6 @@ fun WidgetsSettings(
                 onAdd = if (canPin) { { add(OfferedWidget.NOW_PLAYING) } } else null,
                 modifier = Modifier.settingRow(R.string.widget_label),
             )
-            WidgetsRowLine()
-            WidgetAddRow(
-                title = stringResource(R.string.recognise),
-                widget = OfferedWidget.RECOGNITION,
-                onAdd = if (canPin) { { add(OfferedWidget.RECOGNITION) } } else null,
-                modifier = Modifier.settingRow(R.string.recognise),
-            )
         }
         // Where the home screen takes no widget from an app, the way it does take one.
         if (!canPin) {

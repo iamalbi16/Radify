@@ -180,7 +180,6 @@ fun SettingsScreen(
     }
     val you: @Composable () -> Unit = {
         group(Modifier.tourTarget(Tour.SETTINGS_YOU),
-            "settings/account_sync" to Modifier.tourTarget(Tour.ROW_ACCOUNT),
             "settings/appearance" to Modifier.tourTarget(Tour.ROW_LOOK_AND_FEEL))
     }
     val lookAndSound: @Composable () -> Unit = {
@@ -267,7 +266,6 @@ fun SettingsScreen(
 @Composable
 internal fun ListeningDestinations(navController: NavController, history: Modifier, rooms: Modifier) {
     ListeningHistoryLinks(navController, history)
-    AccountDestination(navController)
     RoomDestination(navController, rooms)
 }
 

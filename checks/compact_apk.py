@@ -16,7 +16,7 @@ def check_apk(apk, sdk):
         java = Path(os.environ["JAVA_HOME"]) / "bin" / java
     badging = subprocess.check_output([aapt, "dump", "badging", apk], encoding="utf-8")
     required = (
-        "package: name='dev.radify.android.compact' versionCode='112' versionName='0.14.1'",
+        "package: name='dev.radify.android.compact' versionCode='114' versionName='0.14.3'",
         "application-label:'Radify'",
         "launchable-activity: name='com.dd3boh.outertune.MainActivity'",
         "sdkVersion:'24'",
@@ -42,7 +42,7 @@ def check_apk(apk, sdk):
 
     subprocess.run([java, "-jar", tools / "lib" / "apksigner.jar", "verify",
                     "--verbose", "--print-certs", apk], check=True)
-    print("Verified Radify 0.14.1 Compact (112), min SDK 24, target SDK 36, four ABIs and both baseline profiles.")
+    print("Verified Radify 0.14.3 Compact (114), min SDK 24, target SDK 36, four ABIs and both baseline profiles.")
     print(hashlib.sha256(apk.read_bytes()).hexdigest(), apk.name)
 
 

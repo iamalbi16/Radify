@@ -5,26 +5,26 @@
 
 **An Android music player for local collections, streaming and offline listening.**
 
-[Download v0.14.1](https://github.com/iamalbi16/Radify/releases/download/v0.14.1/Radify-0.14.1-Compact.apk) · [Release notes](https://github.com/iamalbi16/Radify/releases/tag/v0.14.1) · [Build guide](START-HERE.md) · [License](LICENSE)
+[Download v0.14.3](https://github.com/iamalbi16/Radify/releases/download/v0.14.3/Radify-0.14.3-Compact.apk) · [Release notes](https://github.com/iamalbi16/Radify/releases/tag/v0.14.3) · [Build guide](START-HERE.md) · [License](LICENSE)
 
 Android 7.0+ · Kotlin · Jetpack Compose · Media3 · GPL-3.0
 </div>
 
-## Radify 0.14.1
+## Radify 0.14.3
 
-**Radify 0.14.1 connects directly to this repository for updates.** Listen to your local library, stream music and save supported tracks for offline listening. The Volt theme pairs a pure black background with lime controls and a violet mini-player.
+**Radify 0.14.3 brings a profile menu, a dedicated Search tab and a new Most Played layout.** Listen to your local library, stream music and save supported tracks for offline listening. The Volt theme pairs a pure black background with lime controls and a violet mini-player.
 
 ### Install Radify
 
-1. Download [Radify-0.14.1-Compact.apk](https://github.com/iamalbi16/Radify/releases/download/v0.14.1/Radify-0.14.1-Compact.apk) on a device running Android 7.0 or later.
+1. Download [Radify-0.14.3-Compact.apk](https://github.com/iamalbi16/Radify/releases/download/v0.14.3/Radify-0.14.3-Compact.apk) on a device running Android 7.0 or later.
 2. Open the APK and tap **Install**.
 3. Launch Radify and follow the welcome screens to choose your theme and set up your library.
 
 ## Get updates in Radify
 
-If you have [0.14.0, the first official build](https://github.com/iamalbi16/Radify/releases/tag/v0.14.0), install 0.14.1 from the link above once. Keep the existing app installed.
+If you have [0.14.0, the first official build](https://github.com/iamalbi16/Radify/releases/tag/v0.14.0), install 0.14.3 from the link above once. Keep the existing app installed.
 
-On 0.14.1 and later, open **Settings → Check for updates** and tap **Check for updates**. Radify checks the latest stable release from **iamalbi16/Radify** by default. No GitHub account is needed. If a newer version is available, tap **Download update**. Keep this screen open while downloading. After verification, tap **Install update** and confirm in Android. If Android asks for permission, allow installation from Radify, return and tap **Install update** again.
+On 0.14.2 and later, tap your profile icon and choose **Your Updates**. On 0.14.1, open **Settings → Check for updates**. Tap **Check for updates**. Radify checks the latest stable release from **iamalbi16/Radify** by default. No GitHub account is needed. If a newer version is available, tap **Download update**. Keep this screen open while downloading. After verification, tap **Install update** and confirm in Android. If Android asks for permission, allow installation from Radify, return and tap **Install update** again.
 
 ## Explore Radify
 
@@ -51,7 +51,9 @@ These Volt design previews use sample data. Tap a section to open the full image
 
 | Section | Controls and behaviour |
 |---|---|
-| Home and discovery | Search, Most Played, listening history, quick picks and personalized recommendations that move familiar tracks lower. |
+| Home | A time-based greeting, six Most Played cards, **See All** and personalized recommendations. |
+| Profile | Add a photo on this device, view listening stats and recents, or open settings. Account and sync controls are under **View profile**. |
+| Search | Tap the second tab to see matching songs as you type. |
 | Library | Browse local songs, albums, artists and playlists. Import M3U files and export extended M3U. |
 | Queue | Play next, append, reorder, remove and restore saved queues. Shuffle plays each unique media ID before intentional duplicates. |
 | Playback | Background listening, notification and lock-screen controls, audio focus and a compact rectangular mini-player. Radify inserts no ads of its own. |

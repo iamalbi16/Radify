@@ -79,8 +79,6 @@ import com.dd3boh.outertune.ui.component.ChipsLazyRow
 import com.dd3boh.outertune.ui.component.EmptyPlaceholder
 import com.dd3boh.outertune.ui.component.HideOnScrollFAB
 import com.dd3boh.outertune.ui.dialog.CreatePlaylistDialog
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
-import com.dd3boh.outertune.ui.component.LazyVerticalGridScrollbar
 import com.dd3boh.outertune.ui.component.LibraryAlbumGridItem
 import com.dd3boh.outertune.ui.component.LibraryAlbumListItem
 import com.dd3boh.outertune.ui.component.LibraryArtistGridItem
@@ -643,9 +641,6 @@ fun LibraryScreen(
                                 }
                             }
                         }
-                        LazyColumnScrollbar(
-                            state = lazyListState,
-                        )
                     }
 
                     LibraryViewType.GRID -> {
@@ -756,9 +751,6 @@ fun LibraryScreen(
                                 }
                             }
                         }
-                        LazyVerticalGridScrollbar(
-                            state = lazyGridState,
-                        )
                     }
                 }
             }

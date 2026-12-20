@@ -47,7 +47,6 @@ import com.dd3boh.outertune.stats.ListeningInsights
 import com.dd3boh.outertune.ui.component.ChipsRow
 import com.dd3boh.outertune.ui.component.EmptyPlaceholder
 import com.dd3boh.outertune.ui.component.FloatingTopBar
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.NavigationTitle
 import com.dd3boh.outertune.ui.component.items.AlbumGridItem
 import com.dd3boh.outertune.ui.component.items.ArtistGridItem
@@ -326,9 +325,6 @@ fun StatsScreen(
             }
         }
     }
-    LazyColumnScrollbar(
-        state = lazyListState,
-    )
 
     FloatingTopBar(title = stringResource(R.string.stats), navController = navController)
 }

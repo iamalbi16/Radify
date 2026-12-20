@@ -20,7 +20,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
@@ -29,7 +28,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -55,7 +53,6 @@ import com.dd3boh.outertune.extensions.toMediaItem
 import com.dd3boh.outertune.models.toMediaMetadata
 import com.dd3boh.outertune.playback.queues.ListQueue
 import com.dd3boh.outertune.playback.queues.YouTubeQueue
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.SearchBarIconOffsetX
 import com.dd3boh.outertune.ui.component.SwipeToQueueBox
 import com.dd3boh.outertune.ui.component.button.IconButton
@@ -72,12 +69,8 @@ import com.zionhuang.innertube.models.AlbumItem
 import com.zionhuang.innertube.models.ArtistItem
 import com.zionhuang.innertube.models.PlaylistItem
 import com.zionhuang.innertube.models.SongItem
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 
-@OptIn(FlowPreview::class)
 @Composable
 fun OnlineSearchScreen(
     query: String,
@@ -99,7 +92,9 @@ fun OnlineSearchScreen(
     val isPlaying by playerConnection.isPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
 
-    val viewState by viewModel.viewState.collectAsState()
+    val state by viewModel.viewState.collectAsState()
+    val input = query.trim()
+    val viewState = state.takeIf { it.input == input }
 
     val lazyListState = rememberLazyListState()
     val snackbarHostState = LocalSnackbarHostState.current
@@ -116,10 +111,9 @@ fun OnlineSearchScreen(
         }
     }
 
-    LaunchedEffect(query) {
-        snapshotFlow { query }.debounce { 300L }.collectLatest {
-            viewModel.query.value = query
-        }
+    LaunchedEffect(input) {
+        viewModel.query.value = input
+        lazyListState.scrollToItem(0)
     }
 
     // Two rows abreast when the phone is on its side, one otherwise (Landscape.kt).
@@ -129,7 +123,7 @@ fun OnlineSearchScreen(
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom + WindowInsetsSides.Start).asPaddingValues(),
     ) {
         itemsInColumns(
-            items = viewState.history,
+            items = viewState?.history.orEmpty(),
             columns = columns,
             key = { _, history -> history.query }
         ) { _, history ->
@@ -157,38 +151,18 @@ fun OnlineSearchScreen(
             )
         }
 
-        itemsInColumns(
-            items = viewState.suggestions,
-            columns = columns,
-            key = { _, query -> query }
-        ) { _, query ->
-            SuggestionItem(
-                query = query,
-                online = true,
-                onClick = {
-                    onSearch(query)
-                    onDismiss()
-                },
-                onFillTextField = {
-                    onQueryChange(
-                        TextFieldValue(
-                            text = query,
-                            selection = TextRange(query.length)
-                        )
-                    )
-                },
-                modifier = Modifier.animateItem()
-            )
-        }
-
-        if (viewState.items.isNotEmpty() && viewState.history.size + viewState.suggestions.size > 0) {
-            item {
-                HorizontalDivider()
+        if (input.isNotEmpty()) {
+            when {
+                viewState == null || viewState.loading -> Unit
+                viewState.failed -> item {
+                    Text(stringResource(R.string.song_lookup_failed), Modifier.clickable { viewModel.retry() }.padding(16.dp))
+                }
+                viewState.items.isEmpty() -> item { Text(stringResource(R.string.no_results_found), Modifier.padding(16.dp)) }
             }
         }
 
         itemsInColumns(
-            items = viewState.items,
+            items = viewState?.items.orEmpty(),
             columns = columns,
             key = { _, item -> item.id }
         ) { _, item ->
@@ -294,9 +268,6 @@ fun OnlineSearchScreen(
             }
         }
     }
-    LazyColumnScrollbar(
-        state = lazyListState,
-    )
 
     Box(
         modifier = Modifier.fillMaxSize()

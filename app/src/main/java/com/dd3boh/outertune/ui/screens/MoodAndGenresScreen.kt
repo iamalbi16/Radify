@@ -33,7 +33,6 @@ import androidx.navigation.NavController
 import com.dd3boh.outertune.LocalPlayerAwareWindowInsets
 import com.dd3boh.outertune.R
 import com.dd3boh.outertune.ui.component.FloatingTopBar
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.NavigationTitle
 import com.dd3boh.outertune.ui.component.shimmer.ListItemPlaceHolder
 import com.dd3boh.outertune.ui.component.shimmer.ShimmerHost
@@ -99,9 +98,6 @@ fun MoodAndGenresScreen(
             }
         }
     }
-    LazyColumnScrollbar(
-        state = lazyListState,
-    )
 
     FloatingTopBar(title = stringResource(R.string.mood_and_genres), navController = navController)
 }

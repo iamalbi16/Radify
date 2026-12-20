@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.OfflinePin
@@ -114,7 +113,6 @@ import com.dd3boh.outertune.ui.component.FloatingTopBar
 import com.dd3boh.outertune.ui.utils.HeaderBesideList
 import com.dd3boh.outertune.ui.utils.backToMain
 import com.dd3boh.outertune.ui.component.FontSizeRange
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.ScrollToTopManager
 import com.dd3boh.outertune.ui.component.SelectHeader
 import com.dd3boh.outertune.ui.component.TopBarActions
@@ -713,9 +711,6 @@ fun AutoPlaylistScreen(
                 content = listContent,
             )
         }
-        LazyColumnScrollbar(
-            state = lazyListState,
-        )
 
         FloatingTopBar(
             titleContent = {
@@ -742,16 +737,7 @@ fun AutoPlaylistScreen(
                 }
             },
             actions = {
-                // The search bar, and the listen button living in it, only exist on the top level
-                // tabs. Somebody deep in a playlist who wants to know what is playing in the room
-                // would otherwise have to navigate out to reach it.
                 TopBarActions {
-                    IconButton(onClick = { navController.navigate("recognition") }) {
-                        Icon(
-                            Icons.Rounded.GraphicEq,
-                            contentDescription = stringResource(R.string.recognise)
-                        )
-                    }
                     if (!isSearching) {
                         IconButton(
                             onClick = {

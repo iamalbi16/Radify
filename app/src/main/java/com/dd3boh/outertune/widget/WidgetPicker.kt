@@ -40,7 +40,6 @@ internal enum class OfferedWidget(
     val drawnHeight: Int,
 ) {
     NOW_PLAYING(MusicWidgetReceiver::class.java, R.layout.widget_preview, 4, 2, 288, 228),
-    RECOGNITION(RecognitionWidgetReceiver::class.java, R.layout.widget_recognition, 2, 1, 138, 108),
 }
 
 /**

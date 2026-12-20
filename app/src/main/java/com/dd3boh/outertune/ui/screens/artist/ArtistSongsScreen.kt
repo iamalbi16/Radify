@@ -55,7 +55,6 @@ import com.dd3boh.outertune.models.toMediaMetadata
 import com.dd3boh.outertune.playback.queues.ListQueue
 import com.dd3boh.outertune.ui.component.FloatingFooter
 import com.dd3boh.outertune.ui.component.FloatingTopBar
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.SelectHeader
 import com.dd3boh.outertune.ui.component.SortHeader
 import com.dd3boh.outertune.ui.component.items.SongListItem
@@ -243,9 +242,6 @@ fun ArtistSongsScreen(
                 )
             }
         }
-        LazyColumnScrollbar(
-            state = lazyListState,
-        )
 
         FloatingTopBar(title = artist?.artist?.name.orEmpty(), titleIsName = true, navController = navController)
 

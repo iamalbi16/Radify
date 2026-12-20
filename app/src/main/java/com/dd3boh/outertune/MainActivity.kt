@@ -20,11 +20,9 @@ import com.dd3boh.outertune.utils.AppLanguage
 import com.dd3boh.outertune.utils.ArtistCreditRepair
 import android.content.Context
 import com.dd3boh.outertune.utils.BuiltInKeys
-import com.dd3boh.outertune.recognition.RecognitionShortcut
 import com.dd3boh.outertune.ui.navigation.appDestinations
 import android.annotation.SuppressLint
 import android.app.NotificationManager
-import android.app.StatusBarManager
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -266,8 +264,6 @@ import com.dd3boh.outertune.ui.screens.walkthrough.newThingsFor
 import com.dd3boh.outertune.ui.screens.walkthrough.owedThingsFor
 import com.dd3boh.outertune.ui.screens.walkthrough.welcomeCardFor
 import com.dd3boh.outertune.widget.MusicWidgetReceiver
-import com.dd3boh.outertune.widget.RecognitionWidgetReceiver
-import com.dd3boh.outertune.recognition.RecognitionTileService
 import com.dd3boh.outertune.constants.WalkthroughSeenVersionKey
 import com.dd3boh.outertune.constants.WelcomeLookedAtKey
 import com.dd3boh.outertune.constants.SimilarFromLastFmKey
@@ -451,14 +447,6 @@ internal class PendingLink : ViewModel() {
 }
 
 /**
- * A tap on the recognition tile or widget, waiting for the first destination and for setup to be
- * done. Kept the way [PendingWidgetTap] keeps a tap, so a rotation does not listen again.
- */
-internal class PendingRecognition : ViewModel() {
-    var asked by mutableStateOf(false)
-}
-
-/**
  * A tap on a download notification, waiting for the first destination and for setup to be done.
  * Kept the way [PendingWidgetTap] keeps a tap, so a rotation does not open the downloads again.
  */
@@ -573,7 +561,6 @@ class MainActivity : ComponentActivity() {
     private val pendingWidgetTap: PendingWidgetTap by viewModels()
 
     private val pendingLink: PendingLink by viewModels()
-    private val pendingRecognition: PendingRecognition by viewModels()
     private val pendingDownloads: PendingDownloads by viewModels()
 
     val controllerViewModel: MediaControllerViewModel by viewModels()
@@ -629,7 +616,6 @@ class MainActivity : ComponentActivity() {
         )
             ?.let { pendingLink.link = it }
         if (intent.action == ACTION_PLAY_LIKED) playLikedWhenReady()
-        if (intent.action == RecognitionShortcut.ACTION) pendingRecognition.asked = true
         if (intent.action == DownloadsShortcut.ACTION) pendingDownloads.asked = true
         handlePlayFromSearch(intent)
         if (Unreleased.LYRICS_BLUR) setLyricsBlurTrial(intent)
@@ -866,11 +852,6 @@ class MainActivity : ComponentActivity() {
         if (intent?.action == ACTION_PLAY_LIKED && freshLaunch(savedInstanceState != null, intent?.flags ?: 0)) {
             playLikedWhenReady()
         }
-        // The same for the recognition tile and widget: listening starts for the tap, not for a
-        // reopen from recents, which brings the tile's intent back.
-        if (RecognitionShortcut.owed(intent?.action, savedInstanceState != null, intent?.flags ?: 0)) {
-            pendingRecognition.asked = true
-        }
         // The same for a tap on a download notification: the downloads open for the tap.
         if (DownloadsShortcut.owed(intent?.action, savedInstanceState != null, intent?.flags ?: 0)) {
             pendingDownloads.asked = true
@@ -1021,6 +1002,9 @@ class MainActivity : ComponentActivity() {
                     windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.COMPACT
             val (enabledTabs) = rememberPreference(EnabledTabsKey, defaultValue = DEFAULT_ENABLED_TABS)
             val navigationItems = Screens.getScreens(enabledTabs)
+            val dockItems = navigationItems.toMutableList().apply {
+                add(indexOf(Screens.Home) + 1, Screens.Search)
+            }
             // One size for the tabs' names, in the bar or in the rail: see TabLabel.
             val tabNames = remember { SameTextSize() }
             val (defaultOpenTab, onDefaultOpenTabChange) = rememberPreference(
@@ -1371,15 +1355,6 @@ class MainActivity : ComponentActivity() {
                         searchActive = false
                     }
 
-                    // The recognition tile and widget: the recognition screen, listening, over
-                    // whatever is open, once the first destination is there and setup is done.
-                    LaunchedEffect(pendingRecognition.asked, oobeStatus) {
-                        if (!pendingRecognition.asked || oobeStatus < OOBE_VERSION) return@LaunchedEffect
-                        snapshotFlow { navBackStackEntry }.first { it != null }
-                        pendingRecognition.asked = false
-                        putAwayForPage()
-                        navController.navigate(RecognitionShortcut.ROUTE)
-                    }
 
                     // A tap on a download notification: Downloaded songs, over whatever is open,
                     // once the first destination is there and setup is done. Put in front like any
@@ -1504,9 +1479,6 @@ class MainActivity : ComponentActivity() {
                             }
                         } else if (libraryPlaylist != null) {
                             navController.navigate("local_playlist/$libraryPlaylist")
-                        } else if (SystemSearch.isHeard(link)) {
-                            // Songs named once the phone was back online (RecogniseLaterWorker).
-                            navController.navigate("recognition/history")
                         } else if (searchWords != null) {
                             // Words handed over by the phone's search, or by the song found on this
                             // phone's notification: InterTune's own search for them.
@@ -1785,24 +1757,6 @@ class MainActivity : ComponentActivity() {
                                     }
                                     when (thing.action) {
                                         NewThingAction.ADD_WIDGET -> pinWidget(MusicWidgetReceiver::class.java)
-                                        // The system's own question, "Add tile?", from Android 13. Whatever the
-                                        // answer, there was something to see. A refusal of the request itself
-                                        // offers the home screen button instead: Android's answers are 0 to 3
-                                        // (not added, there already, added, dismissed) and its refusals 1000 up.
-                                        NewThingAction.ADD_TILE ->
-                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                                getSystemService(StatusBarManager::class.java).requestAddTileService(
-                                                    ComponentName(this@MainActivity, RecognitionTileService::class.java),
-                                                    getString(R.string.recognise),
-                                                    android.graphics.drawable.Icon.createWithResource(this@MainActivity, R.drawable.ic_recognise),
-                                                    mainExecutor,
-                                                ) { result ->
-                                                    if (result < StatusBarManager.TILE_ADD_REQUEST_ERROR_MISMATCHED_PACKAGE) welcomeShow.looked(thing.id)
-                                                    else pinWidget(RecognitionWidgetReceiver::class.java)
-                                                }
-                                            } else {
-                                                pinWidget(RecognitionWidgetReceiver::class.java)
-                                            }
                                         NewThingAction.SHOW -> showFromWelcome(thing.id, thing.stops)
                                         NewThingAction.NONE -> Unit
                                     }
@@ -2168,16 +2122,18 @@ class MainActivity : ComponentActivity() {
                                     windowInsets = if (navGlass || plainDock) WindowInsets(0, 0, 0, 0)
                                     else NavigationBarDefaults.windowInsets
                                 ) {
-                                    navigationItems.fastForEach { screen ->
+                                    dockItems.fastForEach { screen ->
                                         // TODO: display selection when based on root page user entered
 //                                        val isSelected = navBackStackEntry?.destination?.hierarchy?.any {
 //                                            it.route?.substringBefore("?")?.substringBefore("/") == screen.route
 //                                        } == true
-                                        val tabSelected = navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true
+                                        val tabSelected = if (screen == Screens.Search) searchActive || navBackStackEntry?.destination?.route?.startsWith("search/") == true
+                                            else !searchActive && navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true
                                         val tabName = stringResource(screen.titleId)
                                         val ink = if (tabSelected) MaterialTheme.colorScheme.primary
                                             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
-                                        val tabModifier = if (screen.route == Screens.Library.route) {
+                                        val tabModifier = if (screen == Screens.Search) Modifier.tourTarget(Tour.SEARCH_BAR)
+                                        else if (screen.route == Screens.Library.route) {
                                             Modifier.tourTarget(Tour.NAV_LIBRARY)
                                         } else Modifier
                                         Column(
@@ -2190,7 +2146,12 @@ class MainActivity : ComponentActivity() {
                                                     playerBottomSheetState.collapseSoft()
                                                 }
 
-                                                // Close the search overlay first. It is drawn on
+                                                if (screen == Screens.Search) {
+                                                    searchActive = true
+                                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                                    return@selectable
+                                                }
+                                                // Dismiss the overlay when leaving Search. It is drawn on
                                                 // top of the current destination rather than being
                                                 // one, so while it is open the checks below still
                                                 // see the destination underneath it and would just
@@ -2290,7 +2251,7 @@ class MainActivity : ComponentActivity() {
                                         }
                                         .verticalScroll(rememberScrollState()),
                                 ) {
-                                    navigationItems.fastForEach { screen ->
+                                    dockItems.fastForEach { screen ->
                                         // TODO: display selection when based on root page user entered
 //                                                val isSelected = navBackStackEntry?.destination?.hierarchy?.any {
 //                                                    it.route?.substringBefore("?")?.substringBefore("/") == screen.route
@@ -2299,7 +2260,8 @@ class MainActivity : ComponentActivity() {
                                         val tabName = stringResource(screen.titleId)
                                         NavigationRailItem(
                                             modifier = if (slimNav) Modifier.semantics { contentDescription = tabName } else Modifier,
-                                            selected = navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true,
+                                            selected = if (screen == Screens.Search) searchActive || navBackStackEntry?.destination?.route?.startsWith("search/") == true
+                                            else !searchActive && navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true,
                                             icon = {
                                                 Icon(
                                                     screen.icon,
@@ -2309,11 +2271,16 @@ class MainActivity : ComponentActivity() {
                                             // No label at all when slim: an empty one still kept its room and
                                             // lifted the icon off the bar's middle (dvd, 27 Oct 2026).
                                             label = if (slimNav) null else ({ TabLabel(stringResource(screen.titleId), tabNames) }),
-                                            onClick = {
+                                            onClick = onClick@{
                                                 if (playerBottomSheetState.isExpanded) {
                                                     playerBottomSheetState.collapseSoft()
                                                 }
-                                                // Close the search overlay first. It is drawn on
+                                                if (screen == Screens.Search) {
+                                                    searchActive = true
+                                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                                    return@onClick
+                                                }
+                                                // Dismiss the overlay when leaving Search. It is drawn on
                                                 // top of the current destination rather than being
                                                 // one, so while it is open the checks below still
                                                 // see the destination underneath it and would just

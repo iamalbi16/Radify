@@ -64,7 +64,6 @@ import com.dd3boh.outertune.db.entities.Song
 import com.dd3boh.outertune.db.entities.SongEntity
 import com.dd3boh.outertune.models.toMediaMetadata
 import com.dd3boh.outertune.ui.component.EnumListPreference
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.utils.FailureLog
 import com.dd3boh.outertune.utils.lmScannerCoroutine
 import com.dd3boh.outertune.utils.reportException
@@ -220,9 +219,6 @@ fun ImportM3uDialog(
                         )
                     }
                 }
-                LazyColumnScrollbar(
-                    state = lazyListState,
-                )
             }
         }
 
@@ -257,9 +253,6 @@ fun ImportM3uDialog(
                         )
                     }
                 }
-                LazyColumnScrollbar(
-                    state = lazyListState,
-                )
             }
         }
 

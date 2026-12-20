@@ -1,0 +1,18 @@
+<resources>
+    <string name="view_profile">View profile</string>
+    <string name="add_account">Add account</string>
+    <string name="listening_stats">Listening stats</string>
+    <string name="recents">Recents</string>
+    <string name="your_updates">Your Updates</string>
+    <string name="settings_and_privacy">Settings and privacy</string>
+    <string name="song_lookup_failed">Could not load songs. Tap to retry.</string>
+    <string name="profile_photo_add">Add photo</string>
+    <string name="profile_photo_change">Change photo</string>
+    <string name="profile_photo_remove">Remove photo</string>
+    <string name="profile_photo_error">Could not open this photo. Try another image.</string>
+    <string name="radify_morning">Good morning</string>
+    <string name="radify_afternoon">Good afternoon</string>
+    <string name="radify_evening">Good evening</string>
+    <string name="radify_see_all">See All</string>
+    <string name="radify_show_less">Show less</string>
+</resources>

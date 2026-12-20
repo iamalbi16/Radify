@@ -111,7 +111,7 @@ fun PlayerSettings(
             .padding(horizontal = 16.dp)
     ) {
         androidx.compose.material3.ElevatedCard {
-            NestedSettings(navController, "settings/recognition", "settings/together")
+            NestedSettings(navController, "settings/together")
             RoomDestination(navController, Modifier.tourTarget(Tour.HOME_TOGETHER))
         }
         PreferenceGroupTitle(

@@ -60,7 +60,6 @@ import com.dd3boh.outertune.playback.queues.ListQueue
 import com.dd3boh.outertune.playback.queues.YouTubeQueue
 import com.dd3boh.outertune.ui.component.ChipsRow
 import com.dd3boh.outertune.ui.component.EmptyPlaceholder
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.items.AlbumListItem
 import com.dd3boh.outertune.ui.component.items.ArtistListItem
 import com.dd3boh.outertune.ui.component.items.PlaylistListItem
@@ -110,7 +109,7 @@ fun LocalSearchScreen(
     }
 
     LaunchedEffect(query) {
-        snapshotFlow { query }.debounce { 300L }.collectLatest {
+        snapshotFlow { query }.debounce { 80L }.collectLatest {
             viewModel.query.value = query
         }
     }
@@ -309,9 +308,6 @@ fun LocalSearchScreen(
             }
         }
     }
-    LazyColumnScrollbar(
-        state = lazyListState,
-    )
 
     Box(
         modifier = Modifier.fillMaxSize()

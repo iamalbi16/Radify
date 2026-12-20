@@ -99,7 +99,6 @@ import com.dd3boh.outertune.ui.component.AutoResizeText
 import com.dd3boh.outertune.ui.component.FloatingTopBar
 import com.dd3boh.outertune.ui.component.FontSizeRange
 import com.dd3boh.outertune.ui.component.HideOnScrollFAB
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.NavigationTitle
 import com.dd3boh.outertune.ui.component.SwipeToQueueBox
 import com.dd3boh.outertune.ui.component.TopBarActions
@@ -642,9 +641,6 @@ fun ArtistScreen(
                 content = listContent,
             )
         }
-        LazyColumnScrollbar(
-            state = lazyListState,
-        )
 
         HideOnScrollFAB(
             // Not for an artist with no page online to switch to.

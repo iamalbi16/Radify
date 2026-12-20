@@ -606,7 +606,10 @@ class AutomixController(
                 say("not $doing ${t.a.id} into ${b.id}: $what")
             }
         }
-        if (!t.armRequested) later(AutomixSchedule.nextLookMs(left, player.playbackParameters.speed, t.armFromMs))
+        if (t.armRequested) setLoadAhead(false)
+        else if (way == Crossfade.Way.CROSSFADE && left > 55_000L && left <= AutomixSchedule.READ_LEFT_MS) {
+            later((left - 55_000L).coerceIn(500L, 60_000L))
+        } else later(AutomixSchedule.nextLookMs(left, player.playbackParameters.speed, t.armFromMs))
     }
 
     /** Whether the player was last asked to load on ([loadAhead]), so each change is said once. */
@@ -618,20 +621,18 @@ class AutomixController(
         loadAhead(on)
     }
 
-    /**
-     * A change held earlier than Auto's window needs the song playing loaded to its end and the
-     * next one's first seconds before its end can be held; the player's load control rests short
-     * of that until 30 s are left, so it is asked to load on until they are in. Auto's own
-     * changes never ask.
-     */
+    // The ordinary buffer can rest until 30 s remain. Give a crossfade time to
+    // fetch the following song before the 25 s arming deadline, even in Saver.
     private fun keepLoading(t: Transition) {
         val duration = player.duration
-        val want = enabled && !t.finished && !t.holding && t.saved != null && duration != C.TIME_UNSET && duration > 0 &&
-            AutomixSchedule.loadAhead(
-                t.armFromMs, duration - player.currentPosition,
-                loaded = AutomixSchedule.loaded(duration, player.currentPosition, player.bufferedPosition, player.totalBufferedDuration),
-                armRequested = t.armRequested,
-            )
+        val left = duration - player.currentPosition
+        val crossfade = way() == Crossfade.Way.CROSSFADE && queueSavedRead &&
+            left in AutomixSchedule.ARM_UNTIL_LEFT_MS..55_000L &&
+            !t.headFailed && AutomixGuards.refusal(snapshot(t)) == null
+        val want = enabled && !t.finished && !t.holding && duration > 0 &&
+            (crossfade || t.saved != null) && !t.armRequested &&
+            !AutomixSchedule.loaded(duration, player.currentPosition, player.bufferedPosition, player.totalBufferedDuration) &&
+            (crossfade || AutomixSchedule.loadAhead(t.armFromMs, left, loaded = false, armRequested = false))
         if (want && !loadingAhead) say("loading on for the change of ${t.a.id}: " + "this one to %.1f s of %.1f, %.1f s ahead in all".format(
             player.bufferedPosition / 1000.0, duration / 1000.0, player.totalBufferedDuration / 1000.0,
         ))
@@ -681,8 +682,16 @@ class AutomixController(
             } else null
             val saved = listeners ?: trial
             val copySeconds = if (bands) copySecondsFor(saved) else 0.0
-            val result = runCatching {
+            suspend fun opening() = runCatching {
                 withContext(Dispatchers.IO) { decoder.read(b.id, { cancelled.get() }, copySeconds) }
+            }
+            var result = opening()
+            if (result.exceptionOrNull() is java.io.IOException && way == Crossfade.Way.CROSSFADE) {
+                delay(1000)
+                if (!cancelled.get() && enabled && transition === t &&
+                    player.duration - player.currentPosition >= AutomixSchedule.ARM_UNTIL_LEFT_MS) {
+                    result = opening()
+                }
             }
             val read = result.getOrElse { e ->
                 if (!cancelled.get()) {

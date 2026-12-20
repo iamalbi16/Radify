@@ -926,13 +926,13 @@ while also allowing users to translate our app as well. New, specific strings to
     <string name="walkthrough_next">Next</string>
     <string name="walkthrough_done">Done</string>
     <string name="tour_search_title">Find anything</string>
-    <string name="tour_search_body">Search your library and online music from the same box.</string>
+    <string name="tour_search_body">Tap Search to find songs online or in your library.</string>
     <string name="tour_quickpicks_title">Quick picks</string>
     <string name="tour_quickpicks_body">Discover reaches further out than Auto.</string>
     <string name="tour_recognise_body">Tap this and hold the phone up. Radify listens through the microphone for a few seconds and names the song playing around you.</string>
     <string name="tour_library_title">Your library lives here</string>
     <string name="tour_library_body">Playlists, albums, artists and everything saved to this device.</string>
-    <string name="tour_settings_body">You\'ll find these in Settings.</string>
+    <string name="tour_settings_body">Open the profile menu for Settings and privacy.</string>
 
 
     <!-- The welcome back page after an update, and the walk round Settings (WelcomeBack.kt, Walkthrough.kt). -->
@@ -1035,7 +1035,7 @@ while also allowing users to translate our app as well. New, specific strings to
     <string name="new_spatial_here">Off, or one of two ways of doing it. Headphones does it in the app and works on any phone. Surround upmix asks the phone to do it, which only helps if the phone can.</string>
 
     <string name="tour_settings_you_title">You and your music</string>
-    <string name="tour_settings_you_body">Signing in and what gets synced, what Home is built from, and the music files on this phone.</string>
+    <string name="tour_settings_you_body">Choose how Radify looks. For sign-in and sync, tap your profile icon and choose View profile.</string>
     <string name="tour_settings_look_title">How it looks and sounds</string>
     <string name="tour_settings_look_body">Theme and the player\'s background, sound quality and spatial audio, naming a song, lyrics.</string>
     <string name="tour_settings_kept_title">What is kept</string>

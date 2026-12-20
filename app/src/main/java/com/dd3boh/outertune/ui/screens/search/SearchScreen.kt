@@ -6,27 +6,19 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -44,9 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -54,7 +44,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
@@ -85,7 +74,6 @@ import com.dd3boh.outertune.utils.rememberPreference
 import com.dd3boh.outertune.utils.urlEncode
 import com.dd3boh.outertune.utils.YouTubeLink
 import com.dd3boh.outertune.youtubeNavigator
-import androidx.compose.foundation.layout.Row
 import com.dd3boh.outertune.ui.screens.walkthrough.Tour
 import com.dd3boh.outertune.ui.utils.Landscape
 import com.dd3boh.outertune.ui.utils.LocalLandscape
@@ -191,7 +179,7 @@ fun SearchBarContainer(
         ) {
             // don't do anything
         } else {
-            navController.navigate("search/${it.urlEncode()}" + SearchFilters.routeSuffix(resultsFilter))
+            navController.navigate("search/${it.urlEncode()}" + SearchFilters.routeSuffix(resultsFilter ?: SearchFilters.of("songs")))
             if (context.dataStore[PauseSearchHistoryKey] != true) {
                 database.query {
                     insert(SearchHistory(query = it))
@@ -254,6 +242,9 @@ fun SearchBarContainer(
         }
     }
 
+    LaunchedEffect(searchActive) {
+        if (searchActive) searchBarFocusRequester.requestFocus()
+    }
     AnimatedVisibility(
         visible = shouldShowSearchBar,
         // Gone from a long screenshot of the page under it, but not while it is open over the whole
@@ -262,7 +253,9 @@ fun SearchBarContainer(
         enter = fadeIn(),
         exit = fadeOut()
     ) {
-        SearchBar(
+        if (!searchActive && navigationItems.any { it.route == navBackStackEntry?.destination?.route }) {
+            ProfileHeader(navController, updateAvailable, scrollBehavior)
+        } else SearchBar(
             // The pill, which grows to the whole screen while searching, floats over the page.
             pillModifier = Modifier.tourTarget(Tour.SEARCH_BAR).dpadOverlay(),
             closedMaxWidth = if (LocalLandscape.current.active) Landscape.PanelMaxWidth else Dp.Unspecified,
@@ -342,40 +335,6 @@ fun SearchBarContainer(
                             contentDescription = null
                         )
                     }
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Beside settings rather than inside a menu. Identifying what is playing
-                        // in the room is something people reach for while the song is still on,
-                        // and a thing you have to go and find is a thing you find too late.
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .tourTarget(Tour.RECOGNISE)
-                                .clickable { navController.navigate("recognition") }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.GraphicEq,
-                                contentDescription = stringResource(R.string.recognise)
-                            )
-                        }
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .tourTarget(Tour.SETTINGS)
-                                .clickable {
-                                    navController.navigate("settings")
-                                }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Settings,
-                                contentDescription = stringResource(R.string.settings)
-                            )
-                        }
-                    }
                 }
             },
             windowInsets = WindowInsets.safeDrawing.union(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Start)),
@@ -414,7 +373,7 @@ fun SearchBarContainer(
                             ) {
                                 return@OnlineSearchScreen
                             } else {
-                                navController.navigate("search/${it.urlEncode()}" + SearchFilters.routeSuffix(resultsFilter))
+                                navController.navigate("search/${it.urlEncode()}" + SearchFilters.routeSuffix(resultsFilter ?: SearchFilters.of("songs")))
                                 if (context.dataStore[PauseSearchHistoryKey] != true) {
                                     database.query {
                                         insert(SearchHistory(query = it))

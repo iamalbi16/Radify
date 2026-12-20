@@ -10,7 +10,6 @@
 package com.dd3boh.outertune.ui.navigation
 
 import com.dd3boh.outertune.ui.screens.settings.BlockedArtistsSettings
-import com.dd3boh.outertune.recognition.RecognitionShortcut
 import android.provider.Settings
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.EnterExitState
@@ -47,8 +46,6 @@ import com.dd3boh.outertune.ui.screens.HomeScreen
 import com.dd3boh.outertune.ui.screens.LastFmLoginScreen
 import com.dd3boh.outertune.ui.screens.LoginScreen
 import com.dd3boh.outertune.ui.screens.MoodAndGenresScreen
-import com.dd3boh.outertune.ui.screens.RecognitionHistoryScreen
-import com.dd3boh.outertune.ui.screens.RecognitionScreen
 import com.dd3boh.outertune.ui.screens.Screens
 import com.dd3boh.outertune.ui.screens.SetupWizard
 import com.dd3boh.outertune.ui.screens.ShortSetup
@@ -92,7 +89,6 @@ import com.dd3boh.outertune.ui.screens.settings.PrivacySettings
 import com.dd3boh.outertune.ui.screens.settings.WHATS_SENT_ROUTE
 import com.dd3boh.outertune.ui.screens.settings.WhatsSentScreen
 import com.dd3boh.outertune.ui.screens.settings.ListenTogetherSettings
-import com.dd3boh.outertune.ui.screens.settings.RecognitionSettings
 import com.dd3boh.outertune.ui.screens.settings.RecommendationsDataSettings
 import com.dd3boh.outertune.ui.screens.settings.RecommendationsDoingSettings
 import com.dd3boh.outertune.ui.screens.settings.RecommendationsSettings
@@ -375,9 +371,6 @@ fun NavGraphBuilder.appDestinations(
         ) {
             YouTubeBrowseScreen(navController, scrollBehavior)
         }
-        screen("settings/recognition") {
-            RecognitionSettings(navController, scrollBehavior)
-        }
         screen("walkthrough", floating = false) {
             // Starts the tour and gets out of the way. The tour points
             // at controls that live on Home and in the bars around it,
@@ -437,16 +430,6 @@ fun NavGraphBuilder.appDestinations(
                     tourState.start(SETTINGS_CLOSER_LOOK)
                 }
             }
-        }
-        screen("recognition") {
-            RecognitionScreen(navController, scrollBehavior)
-        }
-        // From the Quick Settings tile and the home screen widget.
-        screen(RecognitionShortcut.ROUTE) {
-            RecognitionScreen(navController, scrollBehavior, startListening = true)
-        }
-        screen("recognition/history") {
-            RecognitionHistoryScreen(navController, scrollBehavior)
         }
         screen("settings") {
             SettingsScreen(navController, scrollBehavior, tourState.running)

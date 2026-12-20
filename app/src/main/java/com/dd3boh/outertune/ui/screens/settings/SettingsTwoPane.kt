@@ -35,11 +35,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
-import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Battery5Bar
-import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lyrics
@@ -117,7 +115,6 @@ internal fun settingsGroups(
     widgets: Boolean = Unreleased.WIDGETS_PAGE,
 ): List<List<SettingsCategory>> = listOf(
     listOf(
-        SettingsCategory("settings/account_sync", R.string.grp_account_sync, Icons.Rounded.AccountCircle),
         SettingsCategory("settings/library", R.string.grp_library_and_content, Icons.AutoMirrored.Rounded.LibraryBooks),
         SettingsCategory("settings/local", R.string.local_player_settings_title, Icons.Rounded.SdCard),
     ),
@@ -125,7 +122,6 @@ internal fun settingsGroups(
         SettingsCategory(Tour.ROUTE_LOOK_AND_FEEL, R.string.look_and_feel, Icons.Rounded.Palette),
         SettingsCategory(Tour.ROUTE_WIDGETS, R.string.widgets, Icons.Rounded.Widgets).takeIf { widgets },
         SettingsCategory("settings/player", R.string.player_and_audio, Icons.Rounded.PlayArrow),
-        SettingsCategory("settings/recognition", R.string.recognise_settings, Icons.Rounded.GraphicEq),
         SettingsCategory("settings/library/lyrics", R.string.lyrics_settings_title, Icons.Rounded.Lyrics),
         // Last of the group, so that no entry above it moves where rooms are offered.
         SettingsCategory("settings/together", R.string.together_title, Icons.Rounded.Group).takeIf { together },
@@ -340,7 +336,6 @@ fun SettingsTwoPane(
                             badge = updateBadgeLabel.takeIf { category.route == "settings/updates" && pendingUpdate != null },
                             modifier = when (category.route) {
                                 Tour.ROUTE_LOOK_AND_FEEL -> Modifier.tourTarget(Tour.ROW_LOOK_AND_FEEL)
-                                Tour.ROUTE_ACCOUNT -> Modifier.tourTarget(Tour.ROW_ACCOUNT)
                                 "settings/player" -> Modifier.tourTarget(Tour.ROW_PLAYER)
                                 Tour.ROUTE_LIBRARY -> Modifier.tourTarget(Tour.ROW_LIBRARY)
                                 Tour.ROUTE_BATTERY -> Modifier.tourTarget(Tour.ROW_BATTERY)
@@ -450,7 +445,6 @@ private fun SettingsPane(route: String, navController: NavController, scrollBeha
         Tour.ROUTE_LOOK_AND_FEEL -> LookAndFeelSettings(navController, scrollBehavior)
         Tour.ROUTE_WIDGETS -> WidgetsSettings(navController, scrollBehavior)
         "settings/player" -> PlayerSettings(navController, scrollBehavior)
-        "settings/recognition" -> RecognitionSettings(navController, scrollBehavior)
         "settings/library/lyrics" -> LyricsSettings(navController, scrollBehavior)
         "settings/together" -> ListenTogetherSettings(navController, scrollBehavior)
         "settings/storage" -> StorageSettings(navController, scrollBehavior)

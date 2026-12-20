@@ -36,7 +36,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Lock
@@ -116,7 +115,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import com.dd3boh.outertune.ui.component.items.YouTubeListItem
-import com.dd3boh.outertune.ui.component.RecognitionSheet
 import com.dd3boh.outertune.constants.CONTENT_TYPE_HEADER
 import com.dd3boh.outertune.constants.CONTENT_TYPE_SONG
 import com.dd3boh.outertune.constants.ListThumbnailSize
@@ -143,7 +141,6 @@ import com.dd3boh.outertune.ui.component.FloatingFooter
 import com.dd3boh.outertune.ui.component.FloatingTopBar
 import com.dd3boh.outertune.ui.utils.backToMain
 import com.dd3boh.outertune.ui.component.FontSizeRange
-import com.dd3boh.outertune.ui.component.LazyColumnScrollbar
 import com.dd3boh.outertune.ui.component.ScrollToTopManager
 import com.dd3boh.outertune.ui.component.SelectHeader
 import com.dd3boh.outertune.ui.component.SortHeader
@@ -222,7 +219,6 @@ fun LocalPlaylistScreen(
      * second one. It stays until Done, or until the screen is left.
      */
     var addMode by rememberSaveable { mutableStateOf(false) }
-    var showRecognition by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(playlistWithSongs.first?.songCount) {
         if (playlistWithSongs.first?.songCount == 0) addMode = true
     }
@@ -344,13 +340,6 @@ fun LocalPlaylistScreen(
     // has gone, or the activity was made again while the picker was up.
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) viewModel.coverPhoto(uri)
-    }
-
-    if (showRecognition && currentPlaylist != null) {
-        RecognitionSheet(
-            playlist = currentPlaylist,
-            onDismiss = { showRecognition = false },
-        )
     }
 
     if (showEditDialog) {
@@ -607,7 +596,6 @@ fun LocalPlaylistScreen(
                         contentType = CONTENT_TYPE_HEADER
                     ) {
                         LocalPlaylistHeader(
-                            onIdentifySong = { showRecognition = true },
                             playlist = playlist,
                             songs = playlistWithSongs.second,
                             onShowEditDialog = { showEditDialog = true },
@@ -657,19 +645,6 @@ fun LocalPlaylistScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
 
-                            // The other way to fill a playlist: hold the phone up. Sits beside the
-                            // search rather than behind a menu, because it is the whole point of
-                            // the feature and nobody hunts for a microphone in an overflow.
-                            OutlinedButton(
-                                onClick = { showRecognition = true },
-                                modifier = Modifier.padding(top = 12.dp)
-                            ) {
-                                Icon(Icons.Rounded.GraphicEq, null, modifier = Modifier.size(18.dp))
-                                Text(
-                                    text = stringResource(R.string.recognition_identify_song),
-                                    modifier = Modifier.padding(start = 8.dp)
-                                )
-                            }
                         }
                     }
 
@@ -740,7 +715,6 @@ fun LocalPlaylistScreen(
                             contentType = CONTENT_TYPE_HEADER
                         ) {
                             LocalPlaylistHeader(
-                                onIdentifySong = { showRecognition = true },
                                 playlist = playlist,
                                 songs =  playlistWithSongs.second,
                                 onShowEditDialog = { showEditDialog = true },
@@ -930,7 +904,6 @@ fun LocalPlaylistScreen(
                 header = playlist?.let {
                     {
                         LocalPlaylistHeader(
-                            onIdentifySong = { showRecognition = true },
                             playlist = it,
                             songs = playlistWithSongs.second,
                             onShowEditDialog = { showEditDialog = true },
@@ -961,9 +934,6 @@ fun LocalPlaylistScreen(
             )
         }
 
-        LazyColumnScrollbar(
-            state = lazyListState,
-        )
 
         FloatingTopBar(
             titleContent = {
@@ -1081,7 +1051,6 @@ fun LocalPlaylistScreen(
 
 @Composable
 fun LocalPlaylistHeader(
-    onIdentifySong: () -> Unit = {},
     playlist: Playlist,
     songs: List<PlaylistSong>,
     onShowEditDialog: () -> Unit,
@@ -1215,14 +1184,6 @@ fun LocalPlaylistHeader(
                         )
                     }
 
-                    // On every playlist, not only empty ones: recognising something playing near
-                    // you is how you fill a playlist you already started, not just a new one.
-                    IconButton(onClick = onIdentifySong) {
-                        Icon(
-                            imageVector = Icons.Rounded.GraphicEq,
-                            contentDescription = stringResource(R.string.recognition_identify_song),
-                        )
-                    }
 
                     if (playlist.playlist.browseId != null) {
                         IconButton(
